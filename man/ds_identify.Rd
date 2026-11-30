@@ -23,7 +23,7 @@ ds_identify(y, period = NULL, d = 0L, D = NULL,
 
 \item{lags}{lags of the white noise check.}
 
-\item{plot}{draw the ACF and PACF?}
+\item{plot}{draw the ACF and PACF (with ggplot2)?}
 }
 \value{
 An object of class \code{"ds_identify"} with the working series,

@@ -5,8 +5,9 @@
 \alias{calls_bank}
 \title{Call arrivals at a bank call centre}
 \format{
-A time series of length 1680 with frequency 28 and attribute
-  \code{periods = c(28, 140)}.
+A time series of length 1680 with frequency 28 and attributes
+  \code{periods = c(28, 140)}, \code{time} (the start of each half hour as
+  POSIXct) and \code{units}.
 }
 \source{
 The R package \pkg{fpp2} (data set \code{calls}, GPL-3).

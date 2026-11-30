@@ -1,0 +1,11 @@
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2em 0;
+}
+main {
+  min-width: 0;
+}
+pre {
+  font-size: 0.82rem;
+}

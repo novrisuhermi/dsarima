@@ -5,8 +5,9 @@
 \alias{elec_vic}
 \title{Hourly electricity demand in Victoria, Australia}
 \format{
-A time series of length 2016 with frequency 24 and attribute
-  \code{periods = c(24, 168)}.
+A time series of length 2016 with frequency 24 and attributes
+  \code{periods = c(24, 168)}, \code{time} (local clock times as POSIXct)
+  and \code{units}.
 }
 \source{
 Australian Energy Market Operator, via the R package

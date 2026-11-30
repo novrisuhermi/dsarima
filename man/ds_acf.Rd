@@ -17,14 +17,16 @@ ds_acf(x, lag.max = NULL, period = NULL, type = c("both", "acf", "pacf"),
 
 \item{type}{\code{"acf"}, \code{"pacf"} or \code{"both"}.}
 
-\item{plot}{draw the plot?}
+\item{plot}{draw the plot (with ggplot2)?}
 
 \item{main}{plot title.}
 }
 \value{
-A list with the sample autocorrelations \code{acf} and partial
-  autocorrelations \code{pacf} (lags 1 to \code{lag.max}), invisibly when
-  plotted.
+An object of class \code{"ds_acf"}: a list with the sample
+  autocorrelations \code{acf} and partial autocorrelations \code{pacf}
+  (lags 1 to \code{lag.max}), returned invisibly when plotted. Its
+  \code{autoplot()} method draws the correlogram with ggplot2 and its print
+  method lists the values at the key lags.
 }
 \description{
 Sample ACF and PACF with the seasonal lags marked

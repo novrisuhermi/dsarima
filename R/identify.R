@@ -1,18 +1,3 @@
-plot_corr <- function(r, period, ylab, main, n = NULL, theoretical = FALSE, ...) {
-  L <- length(r)
-  yl <- range(c(r, 0, if (!is.null(n)) c(-2, 2) / sqrt(n)), na.rm = TRUE)
-  graphics::plot(seq_len(L), r, type = "h", lwd = if (L > 300) 1 else 1.5, col = "#233D80", ylim = yl,
-                 xlab = "Lag", ylab = ylab, main = main, ...)
-  graphics::abline(h = 0, col = "grey40")
-  cols <- c("#E8A20C", "#0E7C86", "#B23A48", "#6B4FA0")
-  for (k in seq_along(period)) {
-    mult <- seq_len(floor(L / period[k])) * period[k]
-    if (length(mult)) graphics::abline(v = mult, col = cols[(k - 1L) %% length(cols) + 1L], lty = 3, lwd = 1.2)
-  }
-  if (!is.null(n) && !theoretical) graphics::abline(h = c(-2, 2) / sqrt(n), col = "#B23A48", lty = 2)
-  invisible(NULL)
-}
-
 #' Sample ACF and PACF with the seasonal lags marked
 #'
 #' @param x a numeric vector or time series (typically a differenced series or
@@ -20,11 +5,13 @@ plot_corr <- function(r, period, ylab, main, n = NULL, theoretical = FALSE, ...)
 #' @param lag.max maximum lag.
 #' @param period seasonal periods whose multiples are marked by dotted lines.
 #' @param type \code{"acf"}, \code{"pacf"} or \code{"both"}.
-#' @param plot draw the plot?
+#' @param plot draw the plot (with ggplot2)?
 #' @param main plot title.
-#' @return A list with the sample autocorrelations \code{acf} and partial
-#'   autocorrelations \code{pacf} (lags 1 to \code{lag.max}), invisibly when
-#'   plotted.
+#' @return An object of class \code{"ds_acf"}: a list with the sample
+#'   autocorrelations \code{acf} and partial autocorrelations \code{pacf}
+#'   (lags 1 to \code{lag.max}), returned invisibly when plotted. Its
+#'   \code{autoplot()} method draws the correlogram with ggplot2 and its print
+#'   method lists the values at the key lags.
 #' @examples
 #' w <- diff(diff(diff(log(elec_vic)), lag = 24), lag = 168)
 #' ds_acf(w, lag.max = 400, period = c(24, 168), type = "both")
@@ -37,16 +24,26 @@ ds_acf <- function(x, lag.max = NULL, period = NULL, type = c("both", "acf", "pa
   if (is.null(lag.max)) lag.max <- min(n - 1L, max(48L, 3L * max(c(period, 1L))))
   ac <- if (type != "pacf") stats::acf(x, lag.max = lag.max, plot = FALSE)$acf[-1L] else NULL
   pc <- if (type != "acf") stats::pacf(x, lag.max = lag.max, plot = FALSE)$acf[, 1, 1] else NULL
+  out <- structure(list(acf = ac, pacf = pc, n = n, period = period, lag.max = lag.max, theoretical = FALSE,
+                        title = if (is.null(main)) "Sample autocorrelations" else main), class = "ds_acf")
   if (plot) {
-    if (type == "both") {
-      op <- graphics::par(mfrow = c(2L, 1L), mar = c(4, 4, 2.5, 1))
-      on.exit(graphics::par(op))
-    }
-    if (!is.null(ac)) plot_corr(ac, period, "ACF", if (is.null(main)) "Sample ACF" else main, n)
-    if (!is.null(pc)) plot_corr(pc, period, "PACF", if (is.null(main) || type == "both") "Sample PACF" else main, n)
-    return(invisible(list(acf = ac, pacf = pc)))
+    print(autoplot(out))
+    return(invisible(out))
   }
-  list(acf = ac, pacf = pc)
+  out
+}
+
+#' @export
+print.ds_acf <- function(x, ...) {
+  key <- sort(unique(c(1:3, unlist(lapply(x$period, function(s) s + (-1:1))))))
+  key <- key[key >= 1 & key <= x$lag.max]
+  tab <- data.frame(lag = key)
+  if (!is.null(x$acf)) tab$acf <- round(x$acf[key], 4)
+  if (!is.null(x$pacf)) tab$pacf <- round(x$pacf[key], 4)
+  cat(if (isTRUE(x$theoretical)) "Theoretical" else "Sample", "autocorrelations at the key lags",
+      if (!isTRUE(x$theoretical)) sprintf("(n = %d, bounds +/- %.4f)", x$n, 2 / sqrt(x$n)), "\n")
+  print(tab, row.names = FALSE)
+  invisible(x)
 }
 
 ds_coef_list <- function(period, ar, ma, sar, sma) {
@@ -107,7 +104,10 @@ ds_acf_theory <- function(object = NULL, period = NULL, ar = NULL, ma = NULL, sa
   if (!pacf) r <- r[-1L]
   r <- as.numeric(r)
   if (plot) {
-    plot_corr(r, period, if (pacf) "PACF" else "ACF", if (pacf) "Theoretical PACF" else "Theoretical ACF", theoretical = TRUE)
+    obj <- structure(list(acf = if (pacf) NULL else r, pacf = if (pacf) r else NULL, n = NULL, period = period,
+                          lag.max = lag.max, theoretical = TRUE,
+                          title = if (pacf) "Theoretical partial autocorrelations" else "Theoretical autocorrelations"), class = "ds_acf")
+    print(autoplot(obj))
     return(invisible(r))
   }
   r
@@ -149,9 +149,10 @@ mstl_ds <- function(x, period, iterate = 2L, s.window = NULL) {
 #' @param period seasonal periods; see \code{\link{dsarima}}.
 #' @param transform \code{"none"}, \code{"log"} or \code{"sqrt"}.
 #' @param threshold strength above which a seasonal difference is suggested.
-#' @return A data frame with the period, the strength and the suggested
-#'   number of seasonal differences \code{D}; the decomposition is attached
-#'   as attribute \code{"components"}.
+#' @return A data frame (class \code{"ds_strength"}) with the period, the
+#'   strength and the suggested number of seasonal differences \code{D}; the
+#'   decomposition is attached as attribute \code{"components"} and is drawn
+#'   by \code{autoplot()}.
 #' @references
 #' Bandara, K., Hyndman, R. J. and Bergmeir, C. (2025). MSTL: a seasonal-trend
 #' decomposition algorithm for time series with multiple seasonal patterns.
@@ -177,5 +178,7 @@ seasonal_strength <- function(y, period = NULL, transform = c("none", "log", "sq
   }, 0)
   out <- data.frame(period = dc$period, strength = F, D = as.integer(F > threshold))
   attr(out, "components") <- dc
+  attr(out, "time") <- ds_time(y)
+  class(out) <- c("ds_strength", "data.frame")
   out
 }

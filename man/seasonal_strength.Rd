@@ -17,9 +17,10 @@ seasonal_strength(y, period = NULL, transform = c("none", "log", "sqrt"),
 \item{threshold}{strength above which a seasonal difference is suggested.}
 }
 \value{
-A data frame with the period, the strength and the suggested
-  number of seasonal differences \code{D}; the decomposition is attached
-  as attribute \code{"components"}.
+A data frame (class \code{"ds_strength"}) with the period, the
+  strength and the suggested number of seasonal differences \code{D}; the
+  decomposition is attached as attribute \code{"components"} and is drawn
+  by \code{autoplot()}.
 }
 \description{
 Decomposes the series into a trend, one seasonal component per period and

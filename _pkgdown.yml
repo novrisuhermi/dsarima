@@ -1,0 +1,71 @@
+url: https://novrisuhermi.github.io/dsarima/
+
+template:
+  bootstrap: 5
+  math-rendering: katex
+
+home:
+  title: "dsarima: Double Seasonal ARIMA Models by Conditional Least Squares"
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+reference:
+- title: Estimation
+  desc: Conditional least squares in compiled code, reports and residual checks.
+  contents:
+  - dsarima
+  - summary.dsarima
+  - residuals.dsarima
+  - lb_table
+  - overfit
+- title: Identification
+  desc: Differencing, correlograms with the seasonal and satellite lags, and seasonal strength.
+  contents:
+  - ds_identify
+  - ds_acf
+  - ds_acf_theory
+  - seasonal_strength
+- title: Model selection
+  contents:
+  - ds_grid
+  - auto_dsarima
+- title: Forecasting and simulation
+  contents:
+  - forecast.dsarima
+  - predict.dsarima
+  - dsarima_sim
+  - simulate.dsarima
+- title: Graphics and tidy summaries
+  contents:
+  - dsarima-autoplot
+  - dsarima-tidiers
+  - theme_dsarima
+- title: Data
+  contents:
+  - elec_taylor
+  - elec_vic
+  - calls_bank
+  - pedestrians
+  - m4_h410
+  - dssim
+- title: Re-exported
+  contents:
+  - reexports
+
+articles:
+- title: Get started
+  navbar: ~
+  contents:
+  - dsarima
+- title: Background
+  navbar: Background
+  contents:
+  - articles/theory
+- title: Applications
+  navbar: Applications
+  contents:
+  - articles/case-studies
+  - articles/validation

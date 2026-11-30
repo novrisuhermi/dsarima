@@ -23,7 +23,8 @@
 #' period of 336 half-hours. This is the series analysed by Taylor (2003).
 #'
 #' @format A time series of length 4032 with frequency 48 (one unit is one
-#'   day) and attribute \code{periods = c(48, 336)}.
+#'   day) and attributes \code{periods = c(48, 336)}, \code{time} (local
+#'   clock times of the observations as POSIXct) and \code{units}.
 #' @source National Grid, via the R package \pkg{forecast} (data set
 #'   \code{taylor}, GPL-3).
 #' @references Taylor, J. W. (2003). Short-term electricity demand forecasting
@@ -41,8 +42,9 @@
 #' of 24 and a weekly period of 168 hours. The half-hourly operational demand
 #' was averaged to hours.
 #'
-#' @format A time series of length 2016 with frequency 24 and attribute
-#'   \code{periods = c(24, 168)}.
+#' @format A time series of length 2016 with frequency 24 and attributes
+#'   \code{periods = c(24, 168)}, \code{time} (local clock times as POSIXct)
+#'   and \code{units}.
 #' @source Australian Energy Market Operator, via the R package
 #'   \pkg{tsibbledata} (data set \code{vic_elec}, GPL-3).
 #' @examples
@@ -57,8 +59,9 @@
 #' to half-hours (the last five minutes of each day, 21:00 to 21:05, are
 #' left out), giving a daily period of 28 and a weekly period of 140.
 #'
-#' @format A time series of length 1680 with frequency 28 and attribute
-#'   \code{periods = c(28, 140)}.
+#' @format A time series of length 1680 with frequency 28 and attributes
+#'   \code{periods = c(28, 140)}, \code{time} (the start of each half hour as
+#'   POSIXct) and \code{units}.
 #' @source The R package \pkg{fpp2} (data set \code{calls}, GPL-3).
 #' @references Weinberg, J., Brown, L. D. and Stroud, J. R. (2007). Bayesian
 #'   forecasting of an inhomogeneous Poisson process with applications to call
@@ -76,8 +79,9 @@
 #' series is a commuter pattern with zero counts at night and on some
 #' weekend hours, so a square-root transformation is natural.
 #'
-#' @format Two time series of length 2016 with frequency 24 and attribute
-#'   \code{periods = c(24, 168)}.
+#' @format Two time series of length 2016 with frequency 24 and attributes
+#'   \code{periods = c(24, 168)}, \code{time} (local clock times as POSIXct)
+#'   and \code{units}.
 #' @source City of Melbourne pedestrian counting system, via the R package
 #'   \pkg{tsibble} (data set \code{pedestrian}, GPL-3).
 #' @examples

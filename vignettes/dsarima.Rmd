@@ -1,0 +1,158 @@
+---
+title: "Get started with dsarima"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Get started with dsarima}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 3.8,
+                      out.width = "100%", dpi = 96)
+```
+
+dsarima fits **double seasonal ARIMA models**, the Box–Jenkins model for
+series with a daily cycle inside a weekly one, such as hourly electricity
+demand, call arrivals or pedestrian counts. With $s_1$ observations per day and
+$s_2$ per week, the model multiplies one seasonal factor for each period:
+
+$$
+\phi_p(B)\,\Phi_{P_1}(B^{s_1})\,\Omega_{P_2}(B^{s_2})\,(1-B)^{d}(1-B^{s_1})^{D_1}(1-B^{s_2})^{D_2}\,Y_t
+ = \theta_q(B)\,\Theta_{Q_1}(B^{s_1})\,\Psi_{Q_2}(B^{s_2})\,a_t .
+$$
+
+The parameters are estimated by conditional least squares, with the residual
+recursion and its exact Jacobian computed in C++, so a model for twelve weeks
+of hourly data is fitted in milliseconds. This vignette walks through a
+complete analysis; the article *The double seasonal ARIMA model* on the
+[package website](https://novrisuhermi.github.io/dsarima/) explains the
+method.
+
+## Installation
+
+```r
+# install.packages("pak")
+pak::pak("novrisuhermi/dsarima")
+```
+
+## The data
+
+`elec_vic` holds twelve weeks of hourly electricity demand in Victoria,
+Australia. Like every data set of the package it carries its seasonal periods
+(24 and 168) and its time stamps, so plots have a time axis in dates.
+
+```{r data, message = FALSE}
+library(dsarima)
+library(ggplot2)
+seasonal_strength(elec_vic, transform = "log")
+autoplot(seasonal_strength(elec_vic, transform = "log"))
+```
+
+Both cycles are strong (seasonal strength above 0.64), which suggests a
+seasonal difference at both periods.
+
+## Identification
+
+`ds_identify()` summarises the working series, here the differenced
+logarithms, and checks it for white noise; its plot marks the multiples of
+both periods.
+
+```{r identify, fig.height = 4.6}
+idf <- ds_identify(log(elec_vic), d = 1, D = c(1, 1), lag.max = 400, plot = FALSE)
+idf
+autoplot(idf)
+```
+
+The spikes at lags 1, 24 and 168 with their neighbours are the signature of
+the double seasonal airline model. Its theoretical autocorrelations show the
+same "satellite" lags:
+
+```{r theory, fig.height = 2.8}
+r <- ds_acf_theory(period = c(24, 168), ma = -0.4, sma = list(-0.6, -0.5),
+                   lag.max = 200, plot = FALSE)
+round(r[c(1, 23, 24, 25, 143, 144, 145, 168, 192, 193)], 3)
+```
+
+## Estimation
+
+```{r fit}
+fit <- dsarima(elec_vic, order = c(0, 1, 1),
+               seasonal = list(c(0, 1, 1), c(0, 1, 1)), transform = "log")
+fit
+```
+
+The classic Box–Jenkins report adds t tests, the correlations of the
+estimates, an autocorrelation check of the residuals and the estimated
+factors (moving average coefficients follow the Box–Jenkins sign convention
+$1 - \theta_1 B$):
+
+```{r classic}
+summary(fit, style = "classic")
+```
+
+## Diagnostic checking
+
+```{r lb}
+lb_table(fit, lags = c(24, 48, 168, 336))[, 1:4]
+overfit(fit)[, c("added", "estimate", "t.value", "p.value", "dSBC")]
+```
+
+The extra non-seasonal and daily terms are significant and lower SBC, the
+weekly ones are not, so the model can be extended.
+
+## Order selection
+
+A fit takes milliseconds, so every combination of $p, q \le 2$ and
+$P_1, Q_1, P_2, Q_2 \le 1$ (144 models) can be compared with the same
+residuals:
+
+```{r grid}
+system.time(g <- ds_grid(elec_vic, d = 1, D = c(1, 1), transform = "log"))
+head(g[, c("model", "k", "SBC", "n.insig", "LB.p")])
+```
+
+`auto_dsarima()` also chooses the differences, from the seasonal strength
+and the Phillips–Perron test. Here we keep the differences of the airline
+model and take the best model of the grid:
+
+```{r best, fig.height = 5}
+fit2 <- dsarima(elec_vic, order = c(1, 1, 1), seasonal = list(c(1, 1, 1), c(0, 1, 1)),
+                transform = "log")
+tidy(fit2)
+glance(fit2)
+autoplot(fit2)
+```
+
+## Forecasting
+
+Forecasts follow from the difference equation, and their standard errors
+from the $\psi$-weights of the full model,
+$\mathrm{SE}_h = \hat\sigma_a\sqrt{\sum_{j<h}\psi_j^2}$; on the log scale the
+forecasts and the interval limits are transformed back.
+
+```{r forecast}
+fc <- forecast(fit2, h = 48)
+autoplot(fc, n.history = 336)
+tidy(fc)
+```
+
+All plots are ggplot2 objects and all tables are tibbles, so they can be
+modified, combined and exported with the usual tools:
+
+```{r ggplot}
+autoplot(fc, n.history = 168) +
+  labs(title = "Electricity demand in Victoria, next two days") +
+  theme_dsarima(base_size = 12)
+```
+
+## Further features
+
+* Regression with seasonal ARIMA errors through `xreg`; the regressors are
+  differenced like the series.
+* Subset models through `ar.lags` and `ma.lags`.
+* Any number of seasonal periods in `period`.
+* Simulation with `dsarima_sim()` and `simulate()`.
+* `conditioning = "css"` follows the convention of
+  `arima(method = "CSS")`; the default `"zero"` sets the pre-sample values to
+  zero so that every differenced observation has a residual.

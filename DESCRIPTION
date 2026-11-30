@@ -19,24 +19,29 @@ Description: Box-Jenkins modelling of time series with two or more nested
     seasonal and satellite lags, seasonal strength from a multiple seasonal
     decomposition), exhaustive order selection, overfitting checks, Ljung-Box
     tables, regression with seasonal ARIMA errors, subset models, forecasting
-    with prediction intervals, simulation and example data sets with daily
-    and weekly seasonality.
+    with prediction intervals, simulation, 'ggplot2' graphics, tidy summaries
+    and example data sets with daily and weekly seasonality.
 License: GPL-3
-URL: https://github.com/novrisuhermi/dsarima
+URL: https://novrisuhermi.github.io/dsarima/, https://github.com/novrisuhermi/dsarima
 BugReports: https://github.com/novrisuhermi/dsarima/issues
 Depends: 
     R (>= 4.0.0)
 Imports: 
     generics,
-    graphics,
+    ggplot2 (>= 3.4.0),
     Rcpp (>= 1.0.10),
     stats,
+    tibble,
     utils
 LinkingTo: 
     Rcpp
 Suggests: 
+    knitr,
+    rmarkdown,
     testthat (>= 3.0.0)
+VignetteBuilder: knitr
 Config/testthat/edition: 3
+Config/Needs/website: pkgdown
 Encoding: UTF-8
 LazyData: true
 LazyDataCompression: xz

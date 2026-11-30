@@ -1,0 +1,35 @@
+fit_air <- function() dsarima(elec_vic, order = c(0, 1, 1), seasonal = list(c(0, 1, 1), c(0, 1, 1)), transform = "log")
+
+test_that("autoplot methods return ggplot objects", {
+  fit <- fit_air()
+  expect_s3_class(autoplot(fit), "ggplot")
+  expect_s3_class(autoplot(fit, type = "fitted"), "ggplot")
+  expect_s3_class(autoplot(forecast(fit, h = 24)), "ggplot")
+  expect_s3_class(autoplot(ds_acf(residuals(fit, type = "used"), period = c(24, 168), plot = FALSE)), "ggplot")
+  expect_s3_class(autoplot(ds_identify(log(elec_vic), d = 1, D = c(1, 1), plot = FALSE)), "ggplot")
+  expect_s3_class(autoplot(seasonal_strength(calls_bank, transform = "sqrt")), "ggplot")
+})
+
+test_that("tidiers return tibbles with the expected content", {
+  fit <- fit_air()
+  td <- tidy(fit, conf.int = TRUE)
+  expect_s3_class(td, "tbl_df")
+  expect_equal(td$term, names(coef(fit)))
+  expect_true(all(td$conf.low < td$estimate & td$estimate < td$conf.high))
+  gl <- glance(fit)
+  expect_equal(nrow(gl), 1L)
+  expect_equal(gl$nobs, fit$n.used)
+  au <- augment(fit)
+  expect_equal(nrow(au), length(elec_vic))
+  expect_s3_class(au$time, "POSIXct")
+  expect_equal(sum(!is.na(au$.resid)), fit$n.used)
+  tf <- tidy(forecast(fit, h = 24))
+  expect_equal(nrow(tf), 24L)
+  expect_equal(tf$time[1], attr(elec_vic, "time")[2016] + 3600)
+})
+
+test_that("future time stamps skip nights and weekends of weekday data", {
+  ft <- dsarima:::ds_time_future(calls_bank, 30)
+  expect_equal(format(ft[1], "%Y-%m-%d %H:%M"), "2003-05-26 07:00")
+  expect_equal(format(ft[29], "%Y-%m-%d %H:%M"), "2003-05-27 07:00")
+})

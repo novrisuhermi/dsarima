@@ -8,3 +8,7 @@
 ^benchmarks$
 ^tools$
 ^\.gitignore$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^vignettes/articles$

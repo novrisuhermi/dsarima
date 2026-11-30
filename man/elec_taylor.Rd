@@ -6,7 +6,8 @@
 \title{Half-hourly electricity demand in England and Wales}
 \format{
 A time series of length 4032 with frequency 48 (one unit is one
-  day) and attribute \code{periods = c(48, 336)}.
+  day) and attributes \code{periods = c(48, 336)}, \code{time} (local
+  clock times of the observations as POSIXct) and \code{units}.
 }
 \source{
 National Grid, via the R package \pkg{forecast} (data set

@@ -34,5 +34,5 @@ fit <- dsarima(log(elec_vic), order = c(0, 1, 1),
                seasonal = list(c(0, 1, 1), c(0, 1, 1)), period = c(24, 168))
 fc <- forecast(fit, h = 48)
 fc
-plot(fc, n.history = 336)
+autoplot(fc, n.history = 336)
 }

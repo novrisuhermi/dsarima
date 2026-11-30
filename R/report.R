@@ -182,7 +182,7 @@ lb_table <- function(x, lags = seq(6, 48, by = 6), fitdf = NULL) {
 #' @param transform \code{"none"}, \code{"log"} or \code{"sqrt"}.
 #' @param lag.max maximum lag for the ACF and PACF plots.
 #' @param lags lags of the white noise check.
-#' @param plot draw the ACF and PACF?
+#' @param plot draw the ACF and PACF (with ggplot2)?
 #' @return An object of class \code{"ds_identify"} with the working series,
 #'   its summary statistics, the white noise check and the sample ACF and
 #'   PACF; it is printed as a classic identification report.
@@ -206,12 +206,7 @@ ds_identify <- function(y, period = NULL, d = 0L, D = NULL, transform = c("none"
                         mean = mean(w), sd = stats::sd(w) * sqrt((length(w) - 1) / length(w)), n = length(w),
                         transform = transform, white_noise = lb_table(w, lags = lags, fitdf = 0L),
                         acf = ac, pacf = pc), class = "ds_identify")
-  if (plot) {
-    op <- graphics::par(mfrow = c(2L, 1L), mar = c(4, 4, 2.5, 1))
-    on.exit(graphics::par(op))
-    plot_corr(ac, period, ylab = "ACF", main = paste("ACF of the working series", series), n = length(w))
-    plot_corr(pc, period, ylab = "PACF", main = "PACF", n = length(w))
-  }
+  if (plot) print(autoplot(out))
   out
 }
 

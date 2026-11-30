@@ -129,39 +129,3 @@ logLik.dsarima <- function(object, ...) {
 
 #' @export
 nobs.dsarima <- function(object, ...) object$n.used
-
-#' Diagnostic plots for a double seasonal ARIMA fit
-#'
-#' Four panels: standardised residuals over time, their autocorrelation
-#' function with the seasonal lags marked, a histogram with the normal
-#' density, and a normal Q-Q plot.
-#'
-#' @param x a \code{"dsarima"} fit.
-#' @param lag.max maximum lag of the residual ACF; by default the larger of
-#'   48 and twice the longest seasonal period (at most a fifth of the
-#'   residuals).
-#' @param ... further graphical parameters passed to \code{plot}.
-#' @return \code{x}, invisibly.
-#' @examples
-#' fit <- dsarima(log(elec_vic), order = c(0, 1, 1),
-#'                seasonal = list(c(0, 1, 1), c(0, 1, 1)), period = c(24, 168))
-#' plot(fit)
-#' @export
-plot.dsarima <- function(x, lag.max = NULL, ...) {
-  e <- residuals(x, type = "used")
-  sd <- sqrt(x$sigma2)
-  per <- x$spec$period
-  if (is.null(lag.max)) lag.max <- min(max(48L, 2L * max(c(per, 1L))), floor(length(e) / 5))
-  op <- graphics::par(mfrow = c(2L, 2L), mar = c(4, 4, 2.5, 1))
-  on.exit(graphics::par(op))
-  graphics::plot(e / sd, type = "l", xlab = "Residual index", ylab = "Standardised residual",
-                 main = "Standardised residuals", col = "#233D80", ...)
-  graphics::abline(h = c(-3, 0, 3), lty = c(2, 1, 2), col = "grey60")
-  ds_acf(e, lag.max = lag.max, period = per, type = "acf", main = "Residual ACF")
-  graphics::hist(e / sd, breaks = "FD", freq = FALSE, main = "Histogram", xlab = "Standardised residual",
-                 col = "#DCE3F0", border = "white")
-  graphics::curve(stats::dnorm(x), add = TRUE, col = "#E8A20C", lwd = 2)
-  stats::qqnorm(e / sd, main = "Normal Q-Q plot", pch = 20, col = "#233D80")
-  stats::qqline(e / sd, col = "#E8A20C", lwd = 2)
-  invisible(x)
-}

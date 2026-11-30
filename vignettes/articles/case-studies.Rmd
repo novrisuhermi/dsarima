@@ -1,0 +1,74 @@
+---
+title: "Case studies"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 3.6,
+                      out.width = "100%", dpi = 96)
+```
+
+```{r setup, message = FALSE}
+library(dsarima)
+library(ggplot2)
+```
+
+Each case keeps the last week as a holdout sample, chooses a model on the
+rest with `auto_dsarima()`, and compares its forecasts with the seasonal naive
+forecast (the value one week earlier).
+
+```{r helper}
+holdout <- function(y, h) {
+  n <- length(y)
+  train <- stats::ts(y[seq_len(n - h)], frequency = frequency(y))
+  attributes(train)[c("periods", "time", "units")] <-
+    list(attr(y, "periods"), attr(y, "time")[seq_len(n - h)], attr(y, "units"))
+  list(train = train, test = as.numeric(y)[n - h + seq_len(h)])
+}
+rmse <- function(e) sqrt(mean(e^2))
+```
+
+## Electricity demand in England and Wales
+
+Half-hourly demand, periods 48 and 336 (Taylor, 2003).
+
+```{r taylor}
+s <- holdout(elec_taylor, 336)
+fit <- auto_dsarima(s$train, max.p = 1, max.q = 1)
+fit$label
+fc <- forecast(fit, h = 336)
+c(dsarima = rmse(s$test - fc$mean),
+  seasonal_naive = rmse(s$test - utils::tail(as.numeric(s$train), 336)))
+autoplot(fc, n.history = 672)
+```
+
+## Call arrivals at a bank
+
+Calls per half hour on weekdays, periods 28 and 140. The square root
+stabilises the variance of the counts, and the time axis skips nights and
+weekends.
+
+```{r calls}
+seasonal_strength(calls_bank, transform = "sqrt")
+s <- holdout(calls_bank, 140)
+fit <- auto_dsarima(s$train, transform = "sqrt", max.p = 1, max.q = 1)
+fit$label
+fc <- forecast(fit, h = 140)
+c(dsarima = rmse(s$test - fc$mean),
+  seasonal_naive = rmse(s$test - utils::tail(as.numeric(s$train), 140)))
+autoplot(fc, n.history = 280)
+```
+
+## Pedestrians in Bourke Street Mall
+
+Hourly counts, periods 24 and 168.
+
+```{r ped}
+s <- holdout(ped_bourke, 168)
+fit <- auto_dsarima(s$train, transform = "sqrt", max.p = 1, max.q = 1)
+fit$label
+tidy(fit)
+fc <- forecast(fit, h = 168)
+c(dsarima = rmse(s$test - fc$mean),
+  seasonal_naive = rmse(s$test - utils::tail(as.numeric(s$train), 168)))
+autoplot(fc, n.history = 336)
+```

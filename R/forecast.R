@@ -1,11 +1,3 @@
-future_time <- function(y, h) {
-  if (stats::is.ts(y)) {
-    tsp0 <- stats::tsp(y)
-    return(list(start = tsp0[2] + 1 / tsp0[3], frequency = tsp0[3]))
-  }
-  list(start = length(y) + 1, frequency = 1)
-}
-
 #' Predictions from a double seasonal ARIMA fit
 #'
 #' Point forecasts and their standard errors on the transformed scale. Future
@@ -62,7 +54,8 @@ predict.dsarima <- function(object, n.ahead = 1L, newxreg = NULL, se.fit = TRUE,
     }
     z[t] <- s
   }
-  ft <- future_time(object$x, h)
+  fx <- stats::tsp(stats::as.ts(object$x))
+  ft <- list(start = fx[2] + 1 / fx[3], frequency = fx[3])
   pred <- stats::ts(z[n + seq_len(h)], start = ft$start, frequency = ft$frequency)
   if (!se.fit) return(list(pred = pred))
   phistar <- poly_mul(ex$ar$poly, dp)
@@ -70,10 +63,6 @@ predict.dsarima <- function(object, n.ahead = 1L, newxreg = NULL, se.fit = TRUE,
   se <- sqrt(object$sigma2 * cumsum(c(1, psi^2)))
   list(pred = pred, se = stats::ts(se, start = ft$start, frequency = ft$frequency))
 }
-
-#' @importFrom generics forecast
-#' @export
-generics::forecast
 
 #' Forecasts with prediction intervals
 #'
@@ -95,7 +84,7 @@ generics::forecast
 #'                seasonal = list(c(0, 1, 1), c(0, 1, 1)), period = c(24, 168))
 #' fc <- forecast(fit, h = 48)
 #' fc
-#' plot(fc, n.history = 336)
+#' autoplot(fc, n.history = 336)
 #' @export
 forecast.dsarima <- function(object, h = NULL, level = c(80, 95), xreg = NULL, ...) {
   if (is.null(h)) h <- if (length(object$spec$period)) max(object$spec$period) else 10L
@@ -125,40 +114,5 @@ print.dsforecast <- function(x, n = 20L, ...) {
   print(utils::head(out, n), row.names = FALSE, digits = 6L)
   if (h > n) cat("... ", h - n, " more rows\n", sep = "")
   if (x$model$spec$transform != "none") cat("(Std Error on the ", x$model$spec$transform, " scale)\n", sep = "")
-  invisible(x)
-}
-
-#' Plot forecasts
-#'
-#' @param x a \code{"dsforecast"} object.
-#' @param n.history number of past observations shown.
-#' @param main plot title.
-#' @param ... further graphical parameters passed to \code{plot}.
-#' @return \code{x}, invisibly.
-#' @examples
-#' fit <- dsarima(log(elec_vic), order = c(0, 1, 1),
-#'                seasonal = list(c(0, 1, 1), c(0, 1, 1)), period = c(24, 168))
-#' plot(forecast(fit, h = 168), n.history = 336)
-#' @export
-plot.dsforecast <- function(x, n.history = NULL, main = NULL, ...) {
-  y <- as.numeric(x$x)
-  n <- length(y)
-  per <- x$model$spec$period
-  if (is.null(n.history)) n.history <- min(n, 2L * max(c(per, 24L)))
-  h <- length(x$mean)
-  tt <- seq_len(n.history + h)
-  hist <- y[(n - n.history + 1L):n]
-  yl <- range(c(hist, x$lower, x$upper), na.rm = TRUE)
-  graphics::plot(seq_len(n.history), hist, type = "l", xlim = range(tt), ylim = yl, col = "grey35",
-                 xlab = "Time (steps)", ylab = "", main = if (is.null(main)) paste("Forecasts from", x$method) else main, ...)
-  fx <- n.history + seq_len(h)
-  shades <- c("#C9D6EE", "#97AEDB")
-  ord <- order(x$level, decreasing = TRUE)
-  for (j in seq_along(ord)) {
-    jj <- ord[j]
-    graphics::polygon(c(fx, rev(fx)), c(x$lower[, jj], rev(x$upper[, jj])), col = shades[(j - 1L) %% 2L + 1L], border = NA)
-  }
-  graphics::lines(fx, x$mean, col = "#233D80", lwd = 2)
-  graphics::abline(v = n.history + 0.5, lty = 3, col = "grey50")
   invisible(x)
 }

@@ -6,8 +6,9 @@
 \alias{ped_southern_cross}
 \title{Hourly pedestrian counts in Melbourne}
 \format{
-Two time series of length 2016 with frequency 24 and attribute
-  \code{periods = c(24, 168)}.
+Two time series of length 2016 with frequency 24 and attributes
+  \code{periods = c(24, 168)}, \code{time} (local clock times as POSIXct)
+  and \code{units}.
 }
 \source{
 City of Melbourne pedestrian counting system, via the R package

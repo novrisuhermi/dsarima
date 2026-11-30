@@ -1,0 +1,82 @@
+---
+title: "Validation"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 3.4,
+                      out.width = "100%", dpi = 96)
+```
+
+```{r setup, message = FALSE}
+library(dsarima)
+library(ggplot2)
+```
+
+## Agreement with stats::arima for one seasonal period
+
+With `conditioning = "css"`, dsarima uses the conditioning of
+`arima(method = "CSS")`, so the two must agree when there is one seasonal
+period.
+
+```{r arima}
+y <- log(AirPassengers)
+a <- dsarima(y, order = c(0, 1, 1), seasonal = c(0, 1, 1), period = 12, conditioning = "css")
+b <- arima(y, order = c(0, 1, 1), seasonal = list(order = c(0, 1, 1), period = 12), method = "CSS")
+rbind(dsarima = coef(a), arima = coef(b))
+pa <- predict(a, n.ahead = 12)
+pb <- predict(b, n.ahead = 12)
+max(abs(pa$se / sqrt(a$sigma2) - pb$se / sqrt(b$sigma2)))
+```
+
+## Recovery of known models
+
+The simulated series in `dssim` come from known double seasonal models:
+
+```{r dssim}
+orders <- list(
+  ar = list(c(1, 0, 0), list(c(1, 0, 0), c(1, 0, 0))),
+  ma = list(c(0, 0, 1), list(c(0, 0, 1), c(0, 0, 1))),
+  mixed = list(c(1, 0, 0), list(c(0, 0, 1), c(1, 0, 0))),
+  airline = list(c(0, 1, 1), list(c(0, 1, 1), c(0, 1, 1))),
+  seasonal_diff = list(c(1, 0, 0), list(c(0, 1, 1), c(0, 1, 1))),
+  weekly_diff = list(c(1, 0, 1), list(c(1, 0, 0), c(0, 1, 1))))
+res <- do.call(rbind, lapply(names(orders), function(nm) {
+  y <- dssim[[nm]]
+  f <- dsarima(y, order = orders[[nm]][[1]], seasonal = orders[[nm]][[2]])
+  td <- tidy(f)
+  td$true <- attr(y, "true")[td$term]
+  cbind(series = nm, td[, c("term", "estimate", "std.error", "true")])
+}))
+res
+```
+
+## A small Monte Carlo study
+
+Two hundred series from the double seasonal airline model with
+$\theta = -0.4$, $\Theta = -0.6$ and $\Psi = -0.5$:
+
+```{r mc}
+set.seed(2026)
+est <- t(replicate(200, {
+  y <- dsarima_sim(2016, period = c(24, 168), ma = -0.4, sma = list(-0.6, -0.5), d = 1, D = c(1, 1))
+  coef(dsarima(y, order = c(0, 1, 1), seasonal = list(c(0, 1, 1), c(0, 1, 1))))
+}))
+true <- c(ma1 = -0.4, sma24_1 = -0.6, sma168_1 = -0.5)
+data.frame(true = true, mean = colMeans(est), bias = colMeans(est) - true,
+           sd = apply(est, 2, sd))
+d <- data.frame(term = rep(colnames(est), each = nrow(est)), estimate = as.vector(est))
+ggplot(d, aes(estimate)) +
+  geom_histogram(bins = 30, fill = "#A9BEE3", colour = "white") +
+  geom_vline(data = data.frame(term = names(true), value = true), aes(xintercept = value),
+             colour = "#D95F02") +
+  facet_wrap(~term, scales = "free_x") +
+  labs(title = "Sampling distribution of the estimates", x = NULL, y = NULL) +
+  theme_dsarima()
+```
+
+## Speed
+
+```{r speed}
+y <- log(elec_taylor)
+system.time(for (i in 1:20) dsarima(y, order = c(0, 1, 1), seasonal = list(c(0, 1, 1), c(0, 1, 1))))
+```

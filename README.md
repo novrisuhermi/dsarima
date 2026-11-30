@@ -1,7 +1,10 @@
 # dsarima <img src="https://img.shields.io/badge/R-package-276DC3" align="right" />
 
 [![R-CMD-check](https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/novrisuhermi/dsarima/actions/workflows/pkgdown.yaml/badge.svg)](https://novrisuhermi.github.io/dsarima/)
 [![License: GPL-3](https://img.shields.io/badge/license-GPL--3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+
+**Documentation:** <https://novrisuhermi.github.io/dsarima/>
 
 **dsarima** fits double (and multiple) seasonal ARIMA models, the classical
 Box–Jenkins model for series with a daily cycle inside a weekly one, such as
@@ -152,14 +155,65 @@ head(g[, c("model", "k", "SBC", "n.insig", "LB.p")], 5)
 ```
 
 Forecasts are transformed back to the original scale, with intervals from the
-ψ-weights of the full model:
+ψ-weights of the full model. All plots are ggplot2 objects with a time axis in
+dates, and all tables are tibbles, so results can be modified, combined and
+exported with the usual tidyverse tools:
 
 ```r
-fc <- forecast(fit, h = 168)
-plot(fc, n.history = 336)
+library(ggplot2)
+fit2 <- dsarima(elec_vic, order = c(1, 1, 1),
+                seasonal = list(c(1, 1, 1), c(0, 1, 1)), transform = "log")
+fc <- forecast(fit2, h = 48)
+autoplot(fc, n.history = 336)
 ```
 
-![Forecasts for the week after the sample](man/figures/README-forecast.png)
+![Forecasts for the next two days](man/figures/README-forecast.png)
+
+```r
+autoplot(fit2)    # residual diagnostics
+```
+
+![Residual diagnostics](man/figures/README-diagnostics.png)
+
+```r
+tidy(fit2)
+```
+
+```
+# A tibble: 5 x 5
+  term     estimate std.error statistic   p.value
+  <chr>       <dbl>     <dbl>     <dbl>     <dbl>
+1 ar1         0.267    0.0421      6.35 2.65e- 10
+2 ma1         0.319    0.0413      7.72 1.85e- 14
+3 sar24_1     0.150    0.0351      4.26 2.12e-  5
+4 sma24_1    -0.747    0.0242    -30.8  4.92e-168
+5 sma168_1   -0.720    0.0179    -40.3  5.94e-254
+```
+
+```r
+glance(fit2)[, c("model", "sigma2", "AIC", "BIC", "SBC", "nobs")]
+```
+
+```
+# A tibble: 1 x 6
+  model                                 sigma2     AIC     BIC     SBC  nobs
+  <chr>                                  <dbl>   <dbl>   <dbl>   <dbl> <int>
+1 ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] 0.000108 -11462. -11429. -11436.  1823
+```
+
+```r
+head(tidy(fc), 4)
+```
+
+```
+# A tibble: 4 x 8
+  time                 step .mean    .se .lower_80 .upper_80 .lower_95 .upper_95
+  <dttm>              <int> <dbl>  <dbl>     <dbl>     <dbl>     <dbl>     <dbl>
+1 2014-09-08 00:00:00     1 4112. 0.0104     4058.     4167.     4029.     4197.
+2 2014-09-08 01:00:00     2 3801. 0.0195     3707.     3897.     3658.     3949.
+3 2014-09-08 02:00:00     3 3532. 0.0267     3413.     3655.     3352.     3721.
+4 2014-09-08 03:00:00     4 3413. 0.0325     3274.     3558.     3202.     3637.
+```
 
 ## Features
 
@@ -168,9 +222,11 @@ plot(fc, n.history = 336)
 | Identification | `ds_identify()` (summary of the working series and white noise check), `ds_acf()` (ACF/PACF with the seasonal lags marked), `ds_acf_theory()` (theoretical ACF/PACF with the satellite lags), `seasonal_strength()` (MSTL strength of each cycle and suggested seasonal differences) |
 | Estimation | `dsarima()`: any number of seasonal periods, subset lags (`ar.lags`, `ma.lags`), regression with seasonal ARIMA errors (`xreg`), log and square-root transformations, conditioning with pre-sample zeros (`"zero"`) or as `arima(method = "CSS")` (`"css"`) |
 | Reports | `print()`, `summary(fit)` in R layout, `summary(fit, style = "classic")` as a classic Box–Jenkins report |
+| Graphics | `autoplot()` (ggplot2) for fits (diagnostics or fitted values), forecasts, correlograms and the seasonal decomposition; `theme_dsarima()` |
+| Tidy output | `tidy()`, `glance()` and `augment()` for fits and `tidy()` for forecasts, all returning tibbles |
 | Diagnostic checking | `lb_table()` (Ljung–Box at chosen lags, including the seasonal lags), `overfit()`, `plot()` (residual diagnostics) |
 | Order selection | `ds_grid()` (all combinations, comparable criteria), `auto_dsarima()` (differences from seasonal strength and the Phillips–Perron test, orders by SBC/AIC/AICc) |
-| Forecasting | `predict()`, `forecast()` with prediction intervals, `plot()` |
+| Forecasting | `predict()`, `forecast()` with prediction intervals |
 | Simulation | `dsarima_sim()`, `simulate()` |
 
 ## Why dsarima
@@ -198,7 +254,9 @@ of `log(elec_vic)`; your machine will be faster.
 | `dssim` | Six simulated series from known double seasonal models | 24, 168 |
 
 Every series carries its seasonal periods as attribute `periods`, so `period`
-can be omitted. The scripts that create the data are in `data-raw/`.
+can be omitted, and the real series carry their time stamps (attribute
+`time`) and units, which the plots use. The scripts that create the data are
+in `data-raw/`.
 
 ## Validation
 
