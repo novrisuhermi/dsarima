@@ -3,11 +3,7 @@
 %\VignetteEncoding{UTF-8}
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.4cm]{geometry}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage[hidelinks]{hyperref}
-\usepackage{natbib}
-\usepackage{Sweave}
+\usepackage[noae]{Sweave}
 \SweaveOpts{keep.source=TRUE}
 \fvset{fontsize=\footnotesize}
 \DefineVerbatimEnvironment{Sinput}{Verbatim}{fontsize=\footnotesize}
@@ -32,7 +28,7 @@ library(dsarima)
 Series observed every hour or every half hour, such as electricity demand,
 call arrivals or pedestrian counts, repeat a daily cycle inside a weekly one.
 With $s_1$ observations per day and $s_2 = r s_1$ per week, the double seasonal
-ARIMA model of \citet{taylor2003} multiplies one seasonal factor for each
+ARIMA model of Taylor (2003) \cite{taylor2003} multiplies one seasonal factor for each
 period:
 \begin{equation}
 \phi_p(B)\,\Phi_{P_1}(B^{s_1})\,\Omega_{P_2}(B^{s_2})\,(1-B)^{d}(1-B^{s_1})^{D_1}(1-B^{s_2})^{D_2}\,Y_t
