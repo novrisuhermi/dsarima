@@ -282,6 +282,11 @@ aligned decimals and a note on the sign convention:
 \end{tabular}
 ```
 
+With `\usepackage{booktabs}` in the preamble and the file read with
+`\input{table}`, pdflatex sets the two tables of this fit as follows:
+
+<p align="center"><img src="man/figures/README-latex.svg" width="560" alt="The two tables of ds_latex(fit) typeset by pdflatex: the conditional least squares estimates with standard errors, t values and p-values, and the Ljung-Box and normality tests of the residuals"></p>
+
 ## Complete diagnostic checking
 
 `ds_check()` gives the t tests of all coefficients, Ljung–Box tests at the
