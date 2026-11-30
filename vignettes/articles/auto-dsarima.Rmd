@@ -1,0 +1,107 @@
+---
+title: "Automatic modelling with auto.dsarima"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 3.6,
+                      out.width = "100%", dpi = 96)
+```
+
+```{r setup, message = FALSE}
+library(dsarima)
+library(ggplot2)
+```
+
+`auto.dsarima()` (also available as `auto_dsarima()`) identifies, estimates
+and selects a double seasonal ARIMA model without manual intervention, in the
+spirit of `forecast::auto.arima()`. Because one fit takes a few milliseconds,
+it can afford an exhaustive search instead of a stepwise one.
+
+## The procedure
+
+1. **Seasonal differences.** The strength $F_k$ of each cycle is measured by
+   a multiple seasonal decomposition, longest period first. A difference at
+   period $s_k$ is taken when $F_k > 0.64$; the shorter cycle is then judged
+   on the series already differenced at the longer period, because
+   $\nabla_{s_2}$ contains $\nabla_{s_1}$ when $s_1$ divides $s_2$.
+2. **Regular difference.** The Phillips–Perron test on the seasonally
+   differenced series decides on $\nabla$.
+3. **Exhaustive search.** All combinations of
+   $p, q \in \{0, 1, 2\}$ and $P_k, Q_k \in \{0, 1\}$ for each period, that
+   is $3 \times 3 \times 2^4 = 144$ models for two periods, are fitted with the
+   same residuals; the stationary and invertible model with the smallest SBC
+   is kept.
+4. **Unit-root refinement.** If the chosen model has an autoregressive factor
+   whose coefficients sum to 0.9 or more where no difference was taken, the
+   difference is added and the search is repeated, as a Box–Jenkins analyst
+   would do.
+
+```{r example}
+fit <- auto.dsarima(elec_vic, transform = "log", trace = TRUE)
+fit$differences
+ds_check(fit)$verdict
+```
+
+## A simulation study
+
+How often does the procedure find the model that generated the data? Six
+double seasonal models with $s_1 = 24$ and $s_2 = 168$ were simulated with
+`dsarima_sim()`, 20 series of 2016 hourly observations (twelve weeks) each,
+plus 24 further observations to evaluate forecasts:
+
+| Model | True model | Coefficients |
+|---|---|---|
+| M1 | ARIMA(1,0,0)(1,0,0)$_{24}$(1,0,0)$_{168}$ | $\phi = 0.5$, $\Phi = 0.4$, $\Omega = 0.5$, mean 50 |
+| M2 | ARIMA(0,0,1)(0,0,1)$_{24}$(0,0,1)$_{168}$ | $\theta = 0.5$, $\Theta = 0.6$, $\Psi = 0.4$, mean 50 |
+| M3 | ARIMA(1,0,0)(0,0,1)$_{24}$(1,0,0)$_{168}$ | $\phi = 0.6$, $\Theta = 0.5$, $\Omega = 0.4$, mean 50 |
+| M4 | ARIMA(0,1,1)(0,1,1)$_{24}$(0,1,1)$_{168}$ | $\theta = -0.4$, $\Theta = -0.6$, $\Psi = -0.5$ |
+| M5 | ARIMA(1,0,0)(0,1,1)$_{24}$(0,1,1)$_{168}$ | $\phi = 0.5$, $\Theta = -0.5$, $\Psi = -0.6$ |
+| M6 | ARIMA(1,0,1)(1,0,0)$_{24}$(0,1,1)$_{168}$ | $\phi = 0.6$, $\theta = 0.3$, $\Phi = 0.5$, $\Psi = -0.6$ |
+
+For each series `auto.dsarima()` was run with its defaults, and the model
+with the true orders was also fitted (the "oracle"). The results are stored
+with this article; the code that produced them is at the end.
+
+```{r results}
+res <- readRDS("auto-study.rds")
+rate <- function(v) sprintf("%d/%d", sum(v), length(v))
+tab <- do.call(rbind, lapply(split(res, res$model), function(r) data.frame(
+  model = r$model[1], exact = rate(r$exact), differences = rate(r$differences),
+  `non-seasonal orders` = rate(r$nonseasonal), `seasonal orders` = rate(r$seasonal),
+  `RMSE ratio (auto / oracle)` = round(mean(r$rmse_auto / r$rmse_true), 4),
+  `seconds per series` = round(mean(r$seconds), 1), check.names = FALSE)))
+tab
+c(exact = mean(res$exact), differences = mean(res$differences))
+```
+
+`auto.dsarima()` recovered the **exact model in `r sum(res$exact)` of
+`r nrow(res)` series** and the **differences in all of them**, including the
+double seasonal airline model M4 with three differences. The 24-step
+forecasts of the selected models were as accurate as those of the oracle
+(mean RMSE ratio `r round(mean(res$rmse_auto / res$rmse_true), 4)`).
+
+```{r plot, fig.height = 3.2}
+d <- aggregate(cbind(exact, differences) ~ model, data = res, FUN = mean)
+d <- rbind(data.frame(model = d$model, what = "exact model", rate = d$exact),
+           data.frame(model = d$model, what = "differences", rate = d$differences))
+ggplot(d, aes(model, rate, fill = what)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  scale_fill_manual(values = c("exact model" = "#233D80", "differences" = "#A9BEE3"), name = NULL) +
+  labs(title = "Correct identification by auto.dsarima()", x = NULL, y = NULL) +
+  theme_dsarima()
+```
+
+The three misidentified series are close to the truth: one extra seasonal or
+non-seasonal coefficient, or an AR(2) in place of an ARMA(1,1):
+
+```{r misses}
+res[!res$exact, c("model", "rep", "true", "chosen")]
+```
+
+(The orders are written as $p\,d\,q\,P_1 D_1 Q_1\,P_2 D_2 Q_2$.)
+
+## Reproducing the study
+
+```{r code, eval = FALSE, code = readLines("auto-study.R")}
+```

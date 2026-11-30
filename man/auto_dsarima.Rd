@@ -2,18 +2,21 @@
 % Please edit documentation in R/select.R
 \name{auto_dsarima}
 \alias{auto_dsarima}
+\alias{auto.dsarima}
 \title{Automatic double seasonal ARIMA modelling}
 \usage{
 auto_dsarima(y, period = NULL, d = NULL, D = NULL, max.p = 2L, max.q = 2L,
   max.P = 1L, max.Q = 1L, criterion = c("SBC", "AIC", "AICc"),
-  transform = c("none", "log", "sqrt"), trace = FALSE, ...)
+  transform = c("none", "log", "sqrt"), unit.root = 0.9, trace = FALSE, ...)
+
+auto.dsarima(y, ...)
 }
 \arguments{
 \item{y}{a numeric vector or time series.}
 
 \item{period}{seasonal periods; see \code{\link{dsarima}}.}
 
-\item{d, D}{differences; estimated when \code{NULL}.}
+\item{d, D}{differences; chosen automatically when \code{NULL}.}
 
 \item{max.p, max.q, max.P, max.Q}{largest orders searched.}
 
@@ -22,25 +25,52 @@ auto_dsarima(y, period = NULL, d = NULL, D = NULL, max.p = 2L, max.q = 2L,
 
 \item{transform}{\code{"none"}, \code{"log"} or \code{"sqrt"}.}
 
+\item{unit.root}{threshold for the near-unit-root refinement (step 3);
+  use \code{Inf} to switch it off.}
+
 \item{trace}{print the chosen differences and the best models?}
 
 \item{...}{further arguments to \code{\link{dsarima}}.}
 }
 \value{
-The selected \code{"dsarima"} fit, with the grid as component
-  \code{selection}.
+The selected \code{"dsarima"} fit, with the table of all fitted
+  models of the last search as component \code{selection} and the chosen
+  differences as component \code{differences}.
 }
 \description{
-Chooses the seasonal differences from the strength of each cycle
-(\code{\link{seasonal_strength}}), the regular difference with the
-Phillips-Perron unit root test on the seasonally differenced series, and
-the ARMA orders by an exhaustive search with \code{\link{ds_grid}}; the best
-model by the chosen criterion is refitted and returned.
+Identifies, estimates and selects a double (or multiple) seasonal ARIMA
+model automatically, in the spirit of \code{forecast::auto.arima()};
+\code{auto.dsarima()} is the same function under the familiar name.
+}
+\details{
+The procedure has three steps.
+\enumerate{
+  \item Seasonal differences are chosen from the strength of each cycle
+    (\code{\link{seasonal_strength}}, threshold 0.64), longest period
+    first: because \eqn{1 - B^{s_2}} contains \eqn{1 - B^{s_1}} when
+    \eqn{s_1} divides \eqn{s_2}, the shorter cycle is judged on the
+    series already differenced at the longer period. The regular
+    difference is chosen with the Phillips-Perron test on the seasonally
+    differenced series.
+  \item All combinations of \eqn{p \le} \code{max.p}, \eqn{q \le}
+    \code{max.q}, \eqn{P_k \le} \code{max.P} and \eqn{Q_k \le} \code{max.Q}
+    for every period are fitted by \code{\link{ds_grid}} with the same
+    residuals, and the stationary and invertible model with the smallest
+    criterion is kept.
+  \item If the selected model has an autoregressive factor close to a unit
+    root (sum of its coefficients at least \code{unit.root}) where no
+    difference was taken, that difference is added and the search is
+    repeated, as a Box-Jenkins analyst would do.
+}
+Because a fit takes milliseconds, the complete search over 144 models for
+hourly data runs in a few seconds. The article "Automatic modelling" on the
+package website reports how often the procedure recovers known models in a
+simulation study.
 }
 \examples{
 \donttest{
-fit <- auto_dsarima(elec_vic, transform = "log", max.p = 1, max.q = 1)
+fit <- auto.dsarima(elec_vic, transform = "log")
 fit
-head(fit$selection)
+head(fit$selection[, c("model", "k", "SBC", "n.insig", "LB.p")])
 }
 }

@@ -45,7 +45,7 @@ classic_table <- function(fit) {
   do.call(rbind, rows)
 }
 
-print_classic <- function(fit, tab = classic_table(fit), lb = lb_table(fit)) {
+print_classic <- function(fit, tab = classic_table(fit), lb = lb_table(fit), nt = normality_test(fit)) {
   sp <- fit$spec
   w <- 78L
   ctr <- function(s) cat(formatC(s, width = (w + nchar(s)) %/% 2L), "\n", sep = "")
@@ -89,6 +89,14 @@ print_classic <- function(fit, tab = classic_table(fit), lb = lb_table(fit)) {
     }
   }
   print_lb_classic(lb, "Autocorrelation Check of Residuals")
+  cat("\n")
+  ctr("Normality Tests of Residuals")
+  cat("\n")
+  cat(sprintf("%-22s %12s %10s   %s\n", "Test", "Statistic", "Pr > Stat", ""))
+  for (i in seq_len(nrow(nt))) {
+    cat(sprintf("%-22s %12s %10s   %s\n", nt$test[i], if (is.na(nt$statistic[i])) "." else formatC(nt$statistic[i], digits = 4L, format = "f"),
+                fmt_p_classic(nt$p.value[i]), nt$note[i]))
+  }
   cat("\n")
   ctr(paste0("Model for variable ", fit$series))
   cat("\n")

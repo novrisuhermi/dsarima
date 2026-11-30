@@ -46,7 +46,8 @@ print.dsarima <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
 #' @return An object of class \code{"summary.dsarima"}: a list with the
 #'   coefficient table \code{coefficients} (estimate, standard error, t value
 #'   and p-value with \eqn{m - k} degrees of freedom), the parameter table of
-#'   the classic report \code{classic_table}, the residual check \code{lb}, the fit
+#'   the classic report \code{classic_table}, the residual check \code{lb}, the
+#'   normality tests \code{normality} (see \code{\link{normality_test}}), the fit
 #'   statistics and the fitted object.
 #' @examples
 #' fit <- dsarima(log(elec_vic), order = c(0, 1, 1),
@@ -63,14 +64,14 @@ summary.dsarima <- function(object, style = c("R", "classic"), lags = seq(6, 48,
   pv <- 2 * stats::pt(-abs(tv), df = m - K)
   coefs <- cbind(Estimate = object$coef, `Std. Error` = se, `t value` = tv, `Pr(>|t|)` = pv)
   structure(list(fit = object, style = style, coefficients = coefs, classic_table = classic_table(object),
-                 lb = lb_table(object, lags = lags)), class = "summary.dsarima")
+                 lb = lb_table(object, lags = lags), normality = normality_test(object)), class = "summary.dsarima")
 }
 
 #' @export
 print.summary.dsarima <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
   fit <- x$fit
   if (x$style == "classic") {
-    print_classic(fit, x$classic_table, x$lb)
+    print_classic(fit, x$classic_table, x$lb, x$normality)
     return(invisible(x))
   }
   cat("Model: ", fit$label, if (fit$spec$transform != "none") paste0(" on the ", fit$spec$transform, " scale"), "\n", sep = "")
@@ -91,6 +92,10 @@ print.summary.dsarima <- function(x, digits = max(3L, getOption("digits") - 3L),
   lb <- x$lb
   lb$p.value <- format.pval(lb$p.value, digits = 3L, eps = 1e-4)
   print(lb[, c("lag", "statistic", "df", "p.value")], row.names = FALSE, digits = digits)
+  cat("\nNormality tests of the residuals:\n")
+  nt <- x$normality
+  nt$p.value <- format.pval(nt$p.value, digits = 3L, eps = 1e-4)
+  print(nt[, c("test", "statistic", "p.value", "note")], row.names = FALSE, digits = digits)
   invisible(x)
 }
 

@@ -20,7 +20,8 @@
 An object of class \code{"summary.dsarima"}: a list with the
   coefficient table \code{coefficients} (estimate, standard error, t value
   and p-value with \eqn{m - k} degrees of freedom), the parameter table of
-  the classic report \code{classic_table}, the residual check \code{lb}, the fit
+  the classic report \code{classic_table}, the residual check \code{lb}, the
+  normality tests \code{normality} (see \code{\link{normality_test}}), the fit
   statistics and the fitted object.
 }
 \description{

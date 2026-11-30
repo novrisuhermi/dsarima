@@ -6,7 +6,9 @@
 #'
 #' \code{tidy()} on a fit gives one row per coefficient (R sign convention)
 #' with its standard error, t statistic and p-value on \eqn{m - k} degrees of
-#' freedom; \code{glance()} gives one row with the fit statistics;
+#' freedom; \code{glance()} gives one row with the fit statistics, including
+#' the p-values of the Ljung-Box test at the longest seasonal lag and of the
+#' Jarque-Bera normality test;
 #' \code{augment()} gives one row per observation with the time stamp, the
 #' observation, the one-step fitted value (on the original scale) and the
 #' residual (on the scale of the fit). \code{tidy()} on a forecast gives one
@@ -47,9 +49,13 @@ tidy.dsarima <- function(x, conf.int = FALSE, conf.level = 0.95, ...) {
 #' @rdname dsarima-tidiers
 #' @export
 glance.dsarima <- function(x, ...) {
+  e <- residuals(x, type = "used")
+  L <- min(if (length(x$spec$period)) max(x$spec$period) else 24L, floor(length(e) / 5))
+  lbp <- if (L > x$spec$k) stats::Box.test(e, lag = L, type = "Ljung-Box", fitdf = x$spec$k)$p.value else NA_real_
   tibble::tibble(model = x$label, transform = x$spec$transform, sigma2 = x$sigma2, logLik = x$loglik,
                  AIC = x$aic, AICc = x$aicc, BIC = x$bic, SBC = x$criteria$sbc, nobs = x$n.used,
-                 n.cond = x$n.cond, iterations = x$iterations, converged = x$converged, time = x$time)
+                 n.cond = x$n.cond, lb.lag = L, lb.p.value = lbp, jb.p.value = normality_test(x)$p.value[1],
+                 iterations = x$iterations, converged = x$converged, time = x$time)
 }
 
 #' @rdname dsarima-tidiers

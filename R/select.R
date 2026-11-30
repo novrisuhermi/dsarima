@@ -76,57 +76,131 @@ ds_grid <- function(y, period = NULL, d = 0L, D = NULL, p = 0:2, q = 0:2, P = 0:
   out
 }
 
+# Seasonal differences chosen sequentially, longest period first: a weekly
+# difference also removes a fixed daily pattern, so the daily cycle is judged
+# on the weekly-differenced series.
+ds_select_D <- function(z, period, threshold = 0.64) {
+  D <- integer(length(period))
+  x <- as.numeric(z)
+  remaining <- period
+  for (k in order(period, decreasing = TRUE)) {
+    pk <- period[k]
+    if (length(x) > 2L * max(remaining) + 1L) {
+      ss <- seasonal_strength(x, period = remaining)
+      Fk <- ss$strength[match(pk, ss$period)]
+      if (!is.na(Fk) && Fk > threshold) {
+        D[k] <- 1L
+        x <- diff(x, lag = pk)
+      }
+    }
+    remaining <- setdiff(remaining, pk)
+  }
+  D
+}
+
+ds_select_d <- function(z, D, period) {
+  w <- ds_difference(z, 0L, D, period)
+  as.integer(suppressWarnings(stats::PP.test(w)$p.value) > 0.05)
+}
+
 #' Automatic double seasonal ARIMA modelling
 #'
-#' Chooses the seasonal differences from the strength of each cycle
-#' (\code{\link{seasonal_strength}}), the regular difference with the
-#' Phillips-Perron unit root test on the seasonally differenced series, and
-#' the ARMA orders by an exhaustive search with \code{\link{ds_grid}}; the best
-#' model by the chosen criterion is refitted and returned.
+#' Identifies, estimates and selects a double (or multiple) seasonal ARIMA
+#' model automatically, in the spirit of \code{forecast::auto.arima()};
+#' \code{auto.dsarima()} is the same function under the familiar name.
+#'
+#' The procedure has three steps.
+#' \enumerate{
+#'   \item Seasonal differences are chosen from the strength of each cycle
+#'     (\code{\link{seasonal_strength}}, threshold 0.64), longest period
+#'     first: because \eqn{1 - B^{s_2}} contains \eqn{1 - B^{s_1}} when
+#'     \eqn{s_1} divides \eqn{s_2}, the shorter cycle is judged on the
+#'     series already differenced at the longer period. The regular
+#'     difference is chosen with the Phillips-Perron test on the seasonally
+#'     differenced series.
+#'   \item All combinations of \eqn{p \le} \code{max.p}, \eqn{q \le}
+#'     \code{max.q}, \eqn{P_k \le} \code{max.P} and \eqn{Q_k \le} \code{max.Q}
+#'     for every period are fitted by \code{\link{ds_grid}} with the same
+#'     residuals, and the stationary and invertible model with the smallest
+#'     criterion is kept.
+#'   \item If the selected model has an autoregressive factor close to a unit
+#'     root (sum of its coefficients at least \code{unit.root}) where no
+#'     difference was taken, that difference is added and the search is
+#'     repeated, as a Box-Jenkins analyst would do.
+#' }
+#' Because a fit takes milliseconds, the complete search over 144 models for
+#' hourly data runs in a few seconds. The article "Automatic modelling" on the
+#' package website reports how often the procedure recovers known models in a
+#' simulation study.
 #'
 #' @inheritParams ds_grid
-#' @param d,D differences; estimated when \code{NULL}.
+#' @param d,D differences; chosen automatically when \code{NULL}.
 #' @param max.p,max.q,max.P,max.Q largest orders searched.
 #' @param transform \code{"none"}, \code{"log"} or \code{"sqrt"}.
+#' @param unit.root threshold for the near-unit-root refinement (step 3);
+#'   use \code{Inf} to switch it off.
 #' @param trace print the chosen differences and the best models?
 #' @param ... further arguments to \code{\link{dsarima}}.
-#' @return The selected \code{"dsarima"} fit, with the grid as component
-#'   \code{selection}.
+#' @return The selected \code{"dsarima"} fit, with the table of all fitted
+#'   models of the last search as component \code{selection} and the chosen
+#'   differences as component \code{differences}.
 #' @examples
 #' \donttest{
-#' fit <- auto_dsarima(elec_vic, transform = "log", max.p = 1, max.q = 1)
+#' fit <- auto.dsarima(elec_vic, transform = "log")
 #' fit
-#' head(fit$selection)
+#' head(fit$selection[, c("model", "k", "SBC", "n.insig", "LB.p")])
 #' }
 #' @export
 auto_dsarima <- function(y, period = NULL, d = NULL, D = NULL, max.p = 2L, max.q = 2L, max.P = 1L, max.Q = 1L,
-                         criterion = c("SBC", "AIC", "AICc"), transform = c("none", "log", "sqrt"), trace = FALSE, ...) {
+                         criterion = c("SBC", "AIC", "AICc"), transform = c("none", "log", "sqrt"),
+                         unit.root = 0.9, trace = FALSE, ...) {
   criterion <- match.arg(criterion)
   transform <- match.arg(transform)
   series <- paste(deparse(substitute(y), width.cutoff = 500L), collapse = " ")
   period <- ds_periods(y, period)
-  if (is.null(D)) {
-    ss <- if (length(period)) seasonal_strength(y, period, transform) else NULL
-    D <- if (length(period)) ss$D[match(period, ss$period)] else integer(0)
-    D[is.na(D)] <- 0L
-  }
+  z <- transform_fwd(y, transform)
+  fixD <- !is.null(D)
+  fixd <- !is.null(d)
+  if (!fixD) D <- if (length(period)) ds_select_D(z, period) else integer(0)
   D <- as.integer(rep_len(D, length(period)))
-  if (is.null(d)) {
-    w <- ds_difference(transform_fwd(y, transform), 0L, D, period)
-    pp <- suppressWarnings(stats::PP.test(w)$p.value)
-    d <- as.integer(pp > 0.05)
+  if (!fixd) d <- ds_select_d(z, D, period)
+  for (round in 1:4) {
+    if (trace) cat(sprintf("Differences: d = %d, D = (%s)\n", d, paste(D, collapse = ", ")))
+    g <- ds_grid(y, period = period, d = d, D = D, p = 0:max.p, q = 0:max.q, P = 0:max.P, Q = 0:max.Q,
+                 criterion = criterion, transform = transform, ...)
+    ok <- g[g$converged & g$stationary & g$invertible, , drop = FALSE]
+    if (!nrow(ok)) ok <- g
+    best <- ok[1L, ]
+    if (trace) print(utils::head(ok[, c("model", "k", criterion, "n.insig", "LB.p")], 3L), row.names = FALSE)
+    seas <- lapply(seq_along(period), function(k) c(best[[paste0("P", k)]], D[k], best[[paste0("Q", k)]]))
+    fit <- dsarima(y, order = c(best$p, d, best$q), seasonal = seas, period = period, transform = transform, ...)
+    changed <- FALSE
+    if (!fixD) {
+      for (k in seq_along(period)) {
+        Pk <- best[[paste0("P", k)]]
+        if (D[k] == 0L && Pk >= 1L && sum(fit$coef[paste0("sar", period[k], "_", seq_len(Pk))]) >= unit.root) {
+          D[k] <- 1L
+          changed <- TRUE
+        }
+      }
+    }
+    if (!fixd && d == 0L && best$p >= 1L && sum(fit$coef[paste0("ar", seq_len(best$p))]) >= unit.root) {
+      d <- 1L
+      changed <- TRUE
+    }
+    if (!changed) break
   }
-  if (trace) cat(sprintf("Differences: d = %d, D = (%s)\n", d, paste(D, collapse = ", ")))
-  g <- ds_grid(y, period = period, d = d, D = D, p = 0:max.p, q = 0:max.q, P = 0:max.P, Q = 0:max.Q,
-               criterion = criterion, transform = transform, ...)
-  ok <- g[g$converged & g$stationary & g$invertible, , drop = FALSE]
-  if (!nrow(ok)) ok <- g
-  best <- ok[1L, ]
-  if (trace) print(utils::head(ok[, c("model", "k", criterion, "n.insig", "LB.p")], 5L), row.names = FALSE)
-  seas <- lapply(seq_along(period), function(k) c(best[[paste0("P", k)]], D[k], best[[paste0("Q", k)]]))
-  fit <- dsarima(y, order = c(best$p, d, best$q), seasonal = seas, period = period, transform = transform, ...)
   fit$series <- series
   fit$selection <- g
+  fit$differences <- c(d = d, stats::setNames(D, paste0("D", seq_along(D))))
+  fit
+}
+
+#' @rdname auto_dsarima
+#' @export
+auto.dsarima <- function(y, ...) {
+  fit <- auto_dsarima(y, ...)
+  fit$series <- paste(deparse(substitute(y), width.cutoff = 500L), collapse = " ")
   fit
 }
 

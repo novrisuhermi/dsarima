@@ -70,11 +70,12 @@ An object of class \code{"dsarima"}, a list with components
 }
 \description{
 Fits the multiplicative seasonal ARIMA model
-\deqn{\phi(B)\prod_{k}\Phi_k(B^{s_k})\,(1-B)^d\prod_{k}(1-B^{s_k})^{D_k}(y_t-x_t'\beta) =
-      \theta(B)\prod_{k}\Theta_k(B^{s_k})\,a_t}{phi(B) prod Phi_k(B^s_k) (1-B)^d prod (1-B^s_k)^D_k (y_t - x_t'beta) = theta(B) prod Theta_k(B^s_k) a_t}
-with any number of seasonal periods \eqn{s_1, s_2, \dots}{s_1, s_2, ...}, for example
-\eqn{s_1 = 24} and \eqn{s_2 = 168} for hourly data with a daily and a weekly
-cycle (Taylor, 2003). The parameters are estimated by conditional least
+\deqn{\phi(B)\,\Phi(B^{s_1})\,\Omega(B^{s_2})\,\nabla^{d}\nabla_{s_1}^{D_1}\nabla_{s_2}^{D_2}(y_t - x_t'\beta) = \theta(B)\,\Theta(B^{s_1})\,\Psi(B^{s_2})\,a_t}{phi(B) Phi(B^s1) Omega(B^s2) (1-B)^d (1-B^s1)^D1 (1-B^s2)^D2 (y_t - x_t'beta) = theta(B) Theta(B^s1) Psi(B^s2) a_t}
+with \eqn{\nabla = 1 - B}{nabla = 1 - B} and \eqn{\nabla_s = 1 - B^s}{nabla_s = 1 - B^s},
+for example with \eqn{s_1 = 24} and \eqn{s_2 = 168} for hourly data with a
+daily and a weekly cycle (Taylor, 2003). Any number of seasonal periods is
+allowed; each adds an autoregressive factor, a moving average factor and a
+seasonal difference. The parameters are estimated by conditional least
 squares (CLS): the residuals are computed recursively from the differenced
 series with pre-sample values set to zero, and their sum of squares is
 minimised by the Levenberg-Marquardt algorithm using the exact Jacobian of

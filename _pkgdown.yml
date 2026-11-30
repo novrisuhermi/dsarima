@@ -14,12 +14,17 @@ navbar:
 
 reference:
 - title: Estimation
-  desc: Conditional least squares in compiled code, reports and residual checks.
+  desc: Conditional least squares in compiled code and its reports.
   contents:
   - dsarima
   - summary.dsarima
   - residuals.dsarima
+- title: Diagnostic checking
+  desc: t tests of the coefficients, Ljung-Box tests, normality tests and overfitting.
+  contents:
+  - ds_check
   - lb_table
+  - normality_test
   - overfit
 - title: Identification
   desc: Differencing, correlograms with the seasonal and satellite lags, and seasonal strength.
@@ -28,10 +33,10 @@ reference:
   - ds_acf
   - ds_acf_theory
   - seasonal_strength
-- title: Model selection
+- title: Automatic modelling and model selection
   contents:
-  - ds_grid
   - auto_dsarima
+  - ds_grid
 - title: Forecasting and simulation
   contents:
   - forecast.dsarima
@@ -64,6 +69,10 @@ articles:
   navbar: Background
   contents:
   - articles/theory
+- title: Automatic modelling
+  navbar: Automatic modelling
+  contents:
+  - articles/auto-dsarima
 - title: Applications
   navbar: Applications
   contents:

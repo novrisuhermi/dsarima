@@ -36,7 +36,9 @@ plotted with ggplot2 or exported like any other data frame.
 \details{
 \code{tidy()} on a fit gives one row per coefficient (R sign convention)
 with its standard error, t statistic and p-value on \eqn{m - k} degrees of
-freedom; \code{glance()} gives one row with the fit statistics;
+freedom; \code{glance()} gives one row with the fit statistics, including
+the p-values of the Ljung-Box test at the longest seasonal lag and of the
+Jarque-Bera normality test;
 \code{augment()} gives one row per observation with the time stamp, the
 observation, the one-step fitted value (on the original scale) and the
 residual (on the scale of the fit). \code{tidy()} on a forecast gives one

@@ -1,10 +1,10 @@
 #' Simulate a double (or multiple) seasonal ARIMA process
 #'
 #' Generates a series from
-#' \eqn{\phi(B)\prod_k\Phi_k(B^{s_k})\,W_t = \theta(B)\prod_k\Theta_k(B^{s_k})\,a_t}{phi(B) prod Phi_k(B^s_k) W_t = theta(B) prod Theta_k(B^s_k) a_t},
-#' \eqn{W_t = (1-B)^d\prod_k(1-B^{s_k})^{D_k} Y_t - \mu}{W_t = (1-B)^d prod (1-B^s_k)^D_k Y_t - mu},
-#' with Gaussian shocks, discarding a burn-in period so that the start-up
-#' values do not matter.
+#' \deqn{\phi(B)\,\Phi(B^{s_1})\,\Omega(B^{s_2})\,W_t = \theta(B)\,\Theta(B^{s_1})\,\Psi(B^{s_2})\,a_t}{phi(B) Phi(B^s1) Omega(B^s2) W_t = theta(B) Theta(B^s1) Psi(B^s2) a_t}
+#' with \eqn{W_t = \nabla^{d}\nabla_{s_1}^{D_1}\nabla_{s_2}^{D_2} Y_t - \mu}{W_t = (1-B)^d (1-B^s1)^D1 (1-B^s2)^D2 Y_t - mu}
+#' (written here for two periods) and Gaussian shocks \eqn{a_t}, discarding a
+#' burn-in period so that the start-up values do not matter.
 #'
 #' @param n length of the simulated series.
 #' @param period seasonal periods, for example \code{c(24, 168)}.
