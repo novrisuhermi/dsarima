@@ -79,27 +79,27 @@ was averaged to hours.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="ds_identify.html">ds_identify</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">elec_vic</span><span class="op">)</span>, d <span class="op">=</span> <span class="fl">1</span>, D <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   Name of Variable = log(elec_vic)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                     Name of Variable = log(elec_vic)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      Period(s) of Differencing                        1,24,168</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      Mean of Working Series                       -2.82577e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      Standard Deviation                             0.01762187</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      Number of Observations                               1823</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      Observation(s) eliminated by differencing             193</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Period(s) of Differencing                        1,24,168</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Mean of Working Series                       -2.82577e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Standard Deviation                              0.0176219</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Number of Observations                               1823</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Observation(s) eliminated by differencing             193</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                Autocorrelation Check for White Noise</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                     Autocorrelation Check for White Noise</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  To     Chi-        Pr &gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Lag   Square  DF   ChiSq   ------------Autocorrelations-------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   6   645.74   6  &lt;.0001    0.505  0.173  0.021 -0.083 -0.141 -0.203</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  12   723.98  12  &lt;.0001   -0.151 -0.095 -0.078 -0.066 -0.008 -0.020</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  18   783.29  18  &lt;.0001   -0.072 -0.070 -0.051 -0.012  0.057  0.127</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  24  1153.42  24  &lt;.0001    0.130  0.145  0.084 -0.002 -0.133 -0.371</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  30  1299.95  30  &lt;.0001   -0.202 -0.137 -0.126 -0.052 -0.008  0.034</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  36  1325.46  36  &lt;.0001    0.028  0.031  0.062  0.066  0.045  0.041</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  42  1385.44  42  &lt;.0001    0.096  0.120  0.077  0.045  0.022 -0.011</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  48  1481.70  48  &lt;.0001   -0.067 -0.117 -0.078 -0.074 -0.115 -0.091</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     To       Chi-            Pr &gt;   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    Lag     Square    DF     ChiSq   --------------------Autocorrelations--------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      6     645.74     6    &lt;.0001     0.505   0.173   0.021  -0.083  -0.141  -0.203</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     12     723.98    12    &lt;.0001    -0.151  -0.095  -0.078  -0.066  -0.008  -0.020</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     18     783.29    18    &lt;.0001    -0.072  -0.070  -0.051  -0.012   0.057   0.127</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     24    1153.42    24    &lt;.0001     0.130   0.145   0.084  -0.002  -0.133  -0.371</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     30    1299.95    30    &lt;.0001    -0.202  -0.137  -0.126  -0.052  -0.008   0.034</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     36    1325.46    36    &lt;.0001     0.028   0.031   0.062   0.066   0.045   0.041</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     42    1385.44    42    &lt;.0001     0.096   0.120   0.077   0.045   0.022  -0.011</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     48    1481.70    48    &lt;.0001    -0.067  -0.117  -0.078  -0.074  -0.115  -0.091</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

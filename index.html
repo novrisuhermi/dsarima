@@ -123,52 +123,62 @@ AIC = -11406.47   AICc = -11406.45   BIC = -11384.44
 <p>The same fit as a classic Box–Jenkins estimation report, with t tests, AIC and SBC, the correlations of the estimates, the autocorrelation check of the residuals and the estimated factors (moving average coefficients follow the Box–Jenkins sign convention <span class="math inline">1 - \theta B</span>):</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span>, style <span class="op">=</span> <span class="st">"classic"</span><span class="op">)</span></span></code></pre></div>
-<pre><code>                     Conditional Least Squares Estimation
+<pre><code>               Conditional Least Squares Estimation
 
-                             Standard              Approx
-Parameter       Estimate        Error   t Value  Pr &gt; |t|    Lag
-MA1,1           -0.53362      0.01983    -26.91    &lt;.0001      1
-MA2,1            0.68482      0.01751     39.10    &lt;.0001     24
-MA3,1            0.73615      0.01731     42.53    &lt;.0001    168
+                            Standard             Approx
+       Parameter  Estimate     Error  t Value  Pr &gt; |t|  Lag
+       MA1,1      -0.53362   0.01983   -26.91    &lt;.0001    1
+       MA2,1       0.68482   0.01751    39.10    &lt;.0001   24
+       MA3,1       0.73615   0.01731    42.53    &lt;.0001  168
 
-                            Variance Estimate           0.000111934
-                            Std Error Estimate            0.0105799
-                            AIC                           -11408.47
-                            SBC                           -11391.95
-                            Number of Residuals                1823
-                            * AIC and SBC from the conditional likelihood.
+          Variance Estimate                 0.0001119344
+          Std Error Estimate                   0.0105799
+          AIC                                  -11408.47
+          SBC                                  -11391.95
+          Number of Residuals                       1823
+          * AIC and SBC from the conditional likelihood.
 
-                     Correlations of Parameter Estimates
+                Correlations of Parameter Estimates
 
-Parameter    MA1,1    MA2,1    MA3,1
-MA1,1        1.000   -0.021   -0.002
-MA2,1       -0.021    1.000   -0.156
-MA3,1       -0.002   -0.156    1.000
+                 Parameter   MA1,1   MA2,1   MA3,1
+                 MA1,1       1.000  -0.021  -0.002
+                 MA2,1      -0.021   1.000  -0.156
+                 MA3,1      -0.002  -0.156   1.000
 
-                      Autocorrelation Check of Residuals
+                Autocorrelation Check of Residuals
 
-    To       Chi-            Pr &gt;
-   Lag     Square    DF     ChiSq   --------------------Autocorrelations--------------------
-     6      77.12     3    &lt;.0001     0.069   0.127  -0.022  -0.048  -0.069  -0.117
-    12     124.87     9    &lt;.0001    -0.117  -0.088  -0.045  -0.051   0.008   0.002
-    18     139.80    15    &lt;.0001    -0.037  -0.020  -0.040  -0.043  -0.051   0.016
-    24     165.53    21    &lt;.0001     0.007  -0.002   0.055   0.008   0.054   0.089
-    30     174.21    27    &lt;.0001     0.026  -0.010  -0.038  -0.029  -0.039  -0.012
-    36     185.09    33    &lt;.0001    -0.054  -0.025   0.044   0.010   0.009   0.015
-    42     197.49    39    &lt;.0001     0.035   0.058  -0.018   0.031  -0.010   0.026
-    48     227.32    45    &lt;.0001    -0.024  -0.059   0.010  -0.044  -0.064  -0.075
+ To    Chi-        Pr &gt;
+Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
+  6   77.12   3  &lt;.0001    0.069  0.127 -0.022 -0.048 -0.069 -0.117
+ 12  124.87   9  &lt;.0001   -0.117 -0.088 -0.045 -0.051  0.008  0.002
+ 18  139.80  15  &lt;.0001   -0.037 -0.020 -0.040 -0.043 -0.051  0.016
+ 24  165.53  21  &lt;.0001    0.007 -0.002  0.055  0.008  0.054  0.089
+ 30  174.21  27  &lt;.0001    0.026 -0.010 -0.038 -0.029 -0.039 -0.012
+ 36  185.09  33  &lt;.0001   -0.054 -0.025  0.044  0.010  0.009  0.015
+ 42  197.49  39  &lt;.0001    0.035  0.058 -0.018  0.031 -0.010  0.026
+ 48  227.32  45  &lt;.0001   -0.024 -0.059  0.010 -0.044 -0.064 -0.075
 
-                         Model for variable elec_vic
+                   Normality Tests of Residuals
 
-                            Period(s) of Differencing       1,24,168
-                            No mean term in this model.
-                            Variable transformed by log().
+                                             Approx
+               Test              Statistic  p Value
+               Jarque-Bera        274.3100   &lt;.0001
+               Shapiro-Wilk         0.9805   &lt;.0001
+               Anderson-Darling     7.2703   &lt;.0001
 
-                            Moving Average Factors
+               Skewness    -0.0035
+               Kurtosis     4.9003
 
-            Factor 1:  1 + 0.53362 B**(1)
-            Factor 2:  1 - 0.68482 B**(24)
-            Factor 3:  1 - 0.73615 B**(168)</code></pre>
+                    Model for variable elec_vic
+
+               Period(s) of Differencing    1,24,168
+               Transformation               log(y)
+               No mean term in this model.
+
+               Moving Average Factors
+               Factor 1:  1 + 0.53362 B**(1)
+               Factor 2:  1 - 0.68482 B**(24)
+               Factor 3:  1 - 0.73615 B**(168)</code></pre>
 <p>Diagnostic checking and order selection:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/overfit.html">overfit</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>        <span class="co"># one extra term in each of the six factors</span></span></code></pre></div>

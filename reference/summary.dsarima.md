@@ -58,7 +58,7 @@ fit <- dsarima(log(elec_vic), order = c(0, 1, 1),
 summary(fit)
 #> Model: ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168]
 #> Series: log(elec_vic)
-#> Estimation: conditional least squares (pre-sample values set to zero), 11 Levenberg-Marquardt iterations, 0.008 s
+#> Estimation: conditional least squares (pre-sample values set to zero), 11 Levenberg-Marquardt iterations, 0.009 s
 #> 
 #>          Estimate Std. Error t value Pr(>|t|)    
 #> ma1       0.53362    0.01983   26.91   <2e-16 ***
@@ -88,57 +88,60 @@ summary(fit)
 #>      Shapiro-Wilk    0.9805  <1e-04                                
 #>  Anderson-Darling    7.2703  <1e-04                                
 summary(fit, style = "classic")
-#>                      Conditional Least Squares Estimation
+#>                Conditional Least Squares Estimation
 #> 
-#>                              Standard              Approx       
-#> Parameter       Estimate        Error   t Value  Pr > |t|    Lag
-#> MA1,1           -0.53362      0.01983    -26.91    <.0001      1
-#> MA2,1            0.68482      0.01751     39.10    <.0001     24
-#> MA3,1            0.73615      0.01731     42.53    <.0001    168
+#>                             Standard             Approx
+#>        Parameter  Estimate     Error  t Value  Pr > |t|  Lag
+#>        MA1,1      -0.53362   0.01983   -26.91    <.0001    1
+#>        MA2,1       0.68482   0.01751    39.10    <.0001   24
+#>        MA3,1       0.73615   0.01731    42.53    <.0001  168
 #> 
-#>                             Variance Estimate           0.000111934
-#>                             Std Error Estimate            0.0105799
-#>                             AIC                           -11408.47
-#>                             SBC                           -11391.95
-#>                             Number of Residuals                1823
-#>                             * AIC and SBC from the conditional likelihood.
+#>           Variance Estimate                 0.0001119344
+#>           Std Error Estimate                   0.0105799
+#>           AIC                                  -11408.47
+#>           SBC                                  -11391.95
+#>           Number of Residuals                       1823
+#>           * AIC and SBC from the conditional likelihood.
 #> 
-#>                      Correlations of Parameter Estimates
+#>                 Correlations of Parameter Estimates
 #> 
-#> Parameter    MA1,1    MA2,1    MA3,1
-#> MA1,1        1.000   -0.021   -0.002
-#> MA2,1       -0.021    1.000   -0.156
-#> MA3,1       -0.002   -0.156    1.000
+#>                  Parameter   MA1,1   MA2,1   MA3,1
+#>                  MA1,1       1.000  -0.021  -0.002
+#>                  MA2,1      -0.021   1.000  -0.156
+#>                  MA3,1      -0.002  -0.156   1.000
 #> 
-#>                       Autocorrelation Check of Residuals
+#>                 Autocorrelation Check of Residuals
 #> 
-#>     To       Chi-            Pr >   
-#>    Lag     Square    DF     ChiSq   --------------------Autocorrelations--------------------
-#>      6      77.12     3    <.0001     0.069   0.127  -0.022  -0.048  -0.069  -0.117
-#>     12     124.87     9    <.0001    -0.117  -0.088  -0.045  -0.051   0.008   0.002
-#>     18     139.80    15    <.0001    -0.037  -0.020  -0.040  -0.043  -0.051   0.016
-#>     24     165.53    21    <.0001     0.007  -0.002   0.055   0.008   0.054   0.089
-#>     30     174.21    27    <.0001     0.026  -0.010  -0.038  -0.029  -0.039  -0.012
-#>     36     185.09    33    <.0001    -0.054  -0.025   0.044   0.010   0.009   0.015
-#>     42     197.49    39    <.0001     0.035   0.058  -0.018   0.031  -0.010   0.026
-#>     48     227.32    45    <.0001    -0.024  -0.059   0.010  -0.044  -0.064  -0.075
+#>  To    Chi-        Pr >
+#> Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
+#>   6   77.12   3  <.0001    0.069  0.127 -0.022 -0.048 -0.069 -0.117
+#>  12  124.87   9  <.0001   -0.117 -0.088 -0.045 -0.051  0.008  0.002
+#>  18  139.80  15  <.0001   -0.037 -0.020 -0.040 -0.043 -0.051  0.016
+#>  24  165.53  21  <.0001    0.007 -0.002  0.055  0.008  0.054  0.089
+#>  30  174.21  27  <.0001    0.026 -0.010 -0.038 -0.029 -0.039 -0.012
+#>  36  185.09  33  <.0001   -0.054 -0.025  0.044  0.010  0.009  0.015
+#>  42  197.49  39  <.0001    0.035  0.058 -0.018  0.031 -0.010  0.026
+#>  48  227.32  45  <.0001   -0.024 -0.059  0.010 -0.044 -0.064 -0.075
 #> 
-#>                          Normality Tests of Residuals
+#>                    Normality Tests of Residuals
 #> 
-#> Test                      Statistic  Pr > Stat   
-#> Jarque-Bera                274.3100     <.0001   skewness -0.003, kurtosis 4.900
-#> Shapiro-Wilk                 0.9805     <.0001   
-#> Anderson-Darling             7.2703     <.0001   
+#>                                              Approx
+#>                Test              Statistic  p Value
+#>                Jarque-Bera        274.3100   <.0001
+#>                Shapiro-Wilk         0.9805   <.0001
+#>                Anderson-Darling     7.2703   <.0001
 #> 
-#>                        Model for variable log(elec_vic)
+#>                Skewness    -0.0035
+#>                Kurtosis     4.9003
 #> 
-#>                             Period(s) of Differencing       1,24,168
-#>                             No mean term in this model.
+#>                  Model for variable log(elec_vic)
 #> 
-#>                             Moving Average Factors
+#>                Period(s) of Differencing    1,24,168
+#>                No mean term in this model.
 #> 
-#>             Factor 1:  1 + 0.53362 B**(1)
-#>             Factor 2:  1 - 0.68482 B**(24)
-#>             Factor 3:  1 - 0.73615 B**(168)
+#>                Moving Average Factors
+#>                Factor 1:  1 + 0.53362 B**(1)
+#>                Factor 2:  1 - 0.68482 B**(24)
+#>                Factor 3:  1 - 0.73615 B**(168)
 #> 
 ```

@@ -71,27 +71,26 @@ checks it for white noise; its plot marks the multiples of both periods.
 
 idf <- ds_identify(log(elec_vic), d = 1, D = c(1, 1), lag.max = 400, plot = FALSE)
 idf
+#>                   Name of Variable = log(elec_vic)
 #> 
-#>                     Name of Variable = log(elec_vic)
+#>      Period(s) of Differencing                        1,24,168
+#>      Mean of Working Series                       -2.82577e-05
+#>      Standard Deviation                             0.01762187
+#>      Number of Observations                               1823
+#>      Observation(s) eliminated by differencing             193
 #> 
-#>         Period(s) of Differencing                        1,24,168
-#>         Mean of Working Series                       -2.82577e-05
-#>         Standard Deviation                              0.0176219
-#>         Number of Observations                               1823
-#>         Observation(s) eliminated by differencing             193
+#>                Autocorrelation Check for White Noise
 #> 
-#>                     Autocorrelation Check for White Noise
-#> 
-#>     To       Chi-            Pr >   
-#>    Lag     Square    DF     ChiSq   --------------------Autocorrelations--------------------
-#>      6     645.74     6    <.0001     0.505   0.173   0.021  -0.083  -0.141  -0.203
-#>     12     723.98    12    <.0001    -0.151  -0.095  -0.078  -0.066  -0.008  -0.020
-#>     18     783.29    18    <.0001    -0.072  -0.070  -0.051  -0.012   0.057   0.127
-#>     24    1153.42    24    <.0001     0.130   0.145   0.084  -0.002  -0.133  -0.371
-#>     30    1299.95    30    <.0001    -0.202  -0.137  -0.126  -0.052  -0.008   0.034
-#>     36    1325.46    36    <.0001     0.028   0.031   0.062   0.066   0.045   0.041
-#>     42    1385.44    42    <.0001     0.096   0.120   0.077   0.045   0.022  -0.011
-#>     48    1481.70    48    <.0001    -0.067  -0.117  -0.078  -0.074  -0.115  -0.091
+#>  To     Chi-        Pr >
+#> Lag   Square  DF   ChiSq   ------------Autocorrelations-------------
+#>   6   645.74   6  <.0001    0.505  0.173  0.021 -0.083 -0.141 -0.203
+#>  12   723.98  12  <.0001   -0.151 -0.095 -0.078 -0.066 -0.008 -0.020
+#>  18   783.29  18  <.0001   -0.072 -0.070 -0.051 -0.012  0.057  0.127
+#>  24  1153.42  24  <.0001    0.130  0.145  0.084 -0.002 -0.133 -0.371
+#>  30  1299.95  30  <.0001   -0.202 -0.137 -0.126 -0.052 -0.008  0.034
+#>  36  1325.46  36  <.0001    0.028  0.031  0.062  0.066  0.045  0.041
+#>  42  1385.44  42  <.0001    0.096  0.120  0.077  0.045  0.022 -0.011
+#>  48  1481.70  48  <.0001   -0.067 -0.117 -0.078 -0.074 -0.115 -0.091
 autoplot(idf)
 ```
 
@@ -138,59 +137,62 @@ Box–Jenkins sign convention 1 - \theta_1 B):
 ``` r
 
 summary(fit, style = "classic")
-#>                      Conditional Least Squares Estimation
+#>                Conditional Least Squares Estimation
 #> 
-#>                              Standard              Approx       
-#> Parameter       Estimate        Error   t Value  Pr > |t|    Lag
-#> MA1,1           -0.53362      0.01983    -26.91    <.0001      1
-#> MA2,1            0.68482      0.01751     39.10    <.0001     24
-#> MA3,1            0.73615      0.01731     42.53    <.0001    168
+#>                             Standard             Approx
+#>        Parameter  Estimate     Error  t Value  Pr > |t|  Lag
+#>        MA1,1      -0.53362   0.01983   -26.91    <.0001    1
+#>        MA2,1       0.68482   0.01751    39.10    <.0001   24
+#>        MA3,1       0.73615   0.01731    42.53    <.0001  168
 #> 
-#>                             Variance Estimate           0.000111934
-#>                             Std Error Estimate            0.0105799
-#>                             AIC                           -11408.47
-#>                             SBC                           -11391.95
-#>                             Number of Residuals                1823
-#>                             * AIC and SBC from the conditional likelihood.
+#>           Variance Estimate                 0.0001119344
+#>           Std Error Estimate                   0.0105799
+#>           AIC                                  -11408.47
+#>           SBC                                  -11391.95
+#>           Number of Residuals                       1823
+#>           * AIC and SBC from the conditional likelihood.
 #> 
-#>                      Correlations of Parameter Estimates
+#>                 Correlations of Parameter Estimates
 #> 
-#> Parameter    MA1,1    MA2,1    MA3,1
-#> MA1,1        1.000   -0.021   -0.002
-#> MA2,1       -0.021    1.000   -0.156
-#> MA3,1       -0.002   -0.156    1.000
+#>                  Parameter   MA1,1   MA2,1   MA3,1
+#>                  MA1,1       1.000  -0.021  -0.002
+#>                  MA2,1      -0.021   1.000  -0.156
+#>                  MA3,1      -0.002  -0.156   1.000
 #> 
-#>                       Autocorrelation Check of Residuals
+#>                 Autocorrelation Check of Residuals
 #> 
-#>     To       Chi-            Pr >   
-#>    Lag     Square    DF     ChiSq   --------------------Autocorrelations--------------------
-#>      6      77.12     3    <.0001     0.069   0.127  -0.022  -0.048  -0.069  -0.117
-#>     12     124.87     9    <.0001    -0.117  -0.088  -0.045  -0.051   0.008   0.002
-#>     18     139.80    15    <.0001    -0.037  -0.020  -0.040  -0.043  -0.051   0.016
-#>     24     165.53    21    <.0001     0.007  -0.002   0.055   0.008   0.054   0.089
-#>     30     174.21    27    <.0001     0.026  -0.010  -0.038  -0.029  -0.039  -0.012
-#>     36     185.09    33    <.0001    -0.054  -0.025   0.044   0.010   0.009   0.015
-#>     42     197.49    39    <.0001     0.035   0.058  -0.018   0.031  -0.010   0.026
-#>     48     227.32    45    <.0001    -0.024  -0.059   0.010  -0.044  -0.064  -0.075
+#>  To    Chi-        Pr >
+#> Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
+#>   6   77.12   3  <.0001    0.069  0.127 -0.022 -0.048 -0.069 -0.117
+#>  12  124.87   9  <.0001   -0.117 -0.088 -0.045 -0.051  0.008  0.002
+#>  18  139.80  15  <.0001   -0.037 -0.020 -0.040 -0.043 -0.051  0.016
+#>  24  165.53  21  <.0001    0.007 -0.002  0.055  0.008  0.054  0.089
+#>  30  174.21  27  <.0001    0.026 -0.010 -0.038 -0.029 -0.039 -0.012
+#>  36  185.09  33  <.0001   -0.054 -0.025  0.044  0.010  0.009  0.015
+#>  42  197.49  39  <.0001    0.035  0.058 -0.018  0.031 -0.010  0.026
+#>  48  227.32  45  <.0001   -0.024 -0.059  0.010 -0.044 -0.064 -0.075
 #> 
-#>                          Normality Tests of Residuals
+#>                    Normality Tests of Residuals
 #> 
-#> Test                      Statistic  Pr > Stat   
-#> Jarque-Bera                274.3100     <.0001   skewness -0.003, kurtosis 4.900
-#> Shapiro-Wilk                 0.9805     <.0001   
-#> Anderson-Darling             7.2703     <.0001   
+#>                                              Approx
+#>                Test              Statistic  p Value
+#>                Jarque-Bera        274.3100   <.0001
+#>                Shapiro-Wilk         0.9805   <.0001
+#>                Anderson-Darling     7.2703   <.0001
 #> 
-#>                          Model for variable elec_vic
+#>                Skewness    -0.0035
+#>                Kurtosis     4.9003
 #> 
-#>                             Period(s) of Differencing       1,24,168
-#>                             No mean term in this model.
-#>                             Variable transformed by log().
+#>                     Model for variable elec_vic
 #> 
-#>                             Moving Average Factors
+#>                Period(s) of Differencing    1,24,168
+#>                Transformation               log(y)
+#>                No mean term in this model.
 #> 
-#>             Factor 1:  1 + 0.53362 B**(1)
-#>             Factor 2:  1 - 0.68482 B**(24)
-#>             Factor 3:  1 - 0.73615 B**(168)
+#>                Moving Average Factors
+#>                Factor 1:  1 + 0.53362 B**(1)
+#>                Factor 2:  1 - 0.68482 B**(24)
+#>                Factor 3:  1 - 0.73615 B**(168)
 ```
 
 ## Diagnostic checking
@@ -260,7 +262,7 @@ combinations of the orders in a few seconds:
 
 system.time(fit2 <- auto.dsarima(elec_vic, transform = "log"))
 #>    user  system elapsed 
-#>   9.054   0.005   9.063
+#>   8.925   0.004   8.930
 fit2
 #> ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] on the log scale
 #> Series: elec_vic

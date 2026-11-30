@@ -246,58 +246,61 @@ Research Society</em>, 54(8), 799-805. <a href="https://doi.org/10.1057/palgrave
 <span class="r-out co"><span class="r-pr">#&gt;</span> AIC = -11406.47   AICc = -11406.45   BIC = -11384.44</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1823 residuals; 193 observations used for differencing and conditioning</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span>, style <span class="op">=</span> <span class="st">"classic"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                      Conditional Least Squares Estimation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                Conditional Least Squares Estimation</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                              Standard              Approx       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter       Estimate        Error   t Value  Pr &gt; |t|    Lag</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> MA1,1           -0.53362      0.01983    -26.91    &lt;.0001      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> MA2,1            0.68482      0.01751     39.10    &lt;.0001     24</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> MA3,1            0.73615      0.01731     42.53    &lt;.0001    168</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                             Standard             Approx</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        Parameter  Estimate     Error  t Value  Pr &gt; |t|  Lag</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        MA1,1      -0.53362   0.01983   -26.91    &lt;.0001    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        MA2,1       0.68482   0.01751    39.10    &lt;.0001   24</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        MA3,1       0.73615   0.01731    42.53    &lt;.0001  168</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                             Variance Estimate           0.000111934</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                             Std Error Estimate            0.0105799</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                             AIC                           -11408.47</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                             SBC                           -11391.95</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                             Number of Residuals                1823</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                             * AIC and SBC from the conditional likelihood.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           Variance Estimate                 0.0001119344</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           Std Error Estimate                   0.0105799</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           AIC                                  -11408.47</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           SBC                                  -11391.95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           Number of Residuals                       1823</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           * AIC and SBC from the conditional likelihood.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                      Correlations of Parameter Estimates</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 Correlations of Parameter Estimates</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter    MA1,1    MA2,1    MA3,1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> MA1,1        1.000   -0.021   -0.002</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> MA2,1       -0.021    1.000   -0.156</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> MA3,1       -0.002   -0.156    1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  Parameter   MA1,1   MA2,1   MA3,1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  MA1,1       1.000  -0.021  -0.002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  MA2,1      -0.021   1.000  -0.156</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  MA3,1      -0.002  -0.156   1.000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                       Autocorrelation Check of Residuals</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 Autocorrelation Check of Residuals</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     To       Chi-            Pr &gt;   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    Lag     Square    DF     ChiSq   --------------------Autocorrelations--------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      6      77.12     3    &lt;.0001     0.069   0.127  -0.022  -0.048  -0.069  -0.117</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     12     124.87     9    &lt;.0001    -0.117  -0.088  -0.045  -0.051   0.008   0.002</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     18     139.80    15    &lt;.0001    -0.037  -0.020  -0.040  -0.043  -0.051   0.016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     24     165.53    21    &lt;.0001     0.007  -0.002   0.055   0.008   0.054   0.089</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     30     174.21    27    &lt;.0001     0.026  -0.010  -0.038  -0.029  -0.039  -0.012</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     36     185.09    33    &lt;.0001    -0.054  -0.025   0.044   0.010   0.009   0.015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     42     197.49    39    &lt;.0001     0.035   0.058  -0.018   0.031  -0.010   0.026</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     48     227.32    45    &lt;.0001    -0.024  -0.059   0.010  -0.044  -0.064  -0.075</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  To    Chi-        Pr &gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Lag  Square  DF   ChiSq   ------------Autocorrelations-------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   6   77.12   3  &lt;.0001    0.069  0.127 -0.022 -0.048 -0.069 -0.117</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  12  124.87   9  &lt;.0001   -0.117 -0.088 -0.045 -0.051  0.008  0.002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  18  139.80  15  &lt;.0001   -0.037 -0.020 -0.040 -0.043 -0.051  0.016</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  24  165.53  21  &lt;.0001    0.007 -0.002  0.055  0.008  0.054  0.089</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  30  174.21  27  &lt;.0001    0.026 -0.010 -0.038 -0.029 -0.039 -0.012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  36  185.09  33  &lt;.0001   -0.054 -0.025  0.044  0.010  0.009  0.015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  42  197.49  39  &lt;.0001    0.035  0.058 -0.018  0.031 -0.010  0.026</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  48  227.32  45  &lt;.0001   -0.024 -0.059  0.010 -0.044 -0.064 -0.075</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                          Normality Tests of Residuals</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                    Normality Tests of Residuals</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Test                      Statistic  Pr &gt; Stat   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Jarque-Bera                274.3100     &lt;.0001   skewness -0.003, kurtosis 4.900</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Shapiro-Wilk                 0.9805     &lt;.0001   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Anderson-Darling             7.2703     &lt;.0001   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                              Approx</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                Test              Statistic  p Value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                Jarque-Bera        274.3100   &lt;.0001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                Shapiro-Wilk         0.9805   &lt;.0001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                Anderson-Darling     7.2703   &lt;.0001</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                        Model for variable log(elec_vic)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                Skewness    -0.0035</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                Kurtosis     4.9003</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                             Period(s) of Differencing       1,24,168</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                             No mean term in this model.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  Model for variable log(elec_vic)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                             Moving Average Factors</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                Period(s) of Differencing    1,24,168</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                No mean term in this model.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             Factor 1:  1 + 0.53362 B**(1)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             Factor 2:  1 - 0.68482 B**(24)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             Factor 3:  1 - 0.73615 B**(168)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                Moving Average Factors</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                Factor 1:  1 + 0.53362 B**(1)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                Factor 2:  1 - 0.68482 B**(24)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                Factor 3:  1 - 0.73615 B**(168)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>
