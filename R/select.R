@@ -195,6 +195,7 @@ auto_dsarima <- function(y, period = NULL, d = NULL, D = NULL, max.p = 2L, max.q
     if (!changed) break
   }
   fit$series <- series
+  fit$equation$series <- series
   fit$selection <- g
   fit$differences <- c(d = d, stats::setNames(D, paste0("D", seq_along(D))))
   fit
@@ -205,6 +206,7 @@ auto_dsarima <- function(y, period = NULL, d = NULL, D = NULL, max.p = 2L, max.q
 auto.dsarima <- function(y, ...) {
   fit <- auto_dsarima(y, ...)
   fit$series <- paste(deparse(substitute(y), width.cutoff = 500L), collapse = " ")
+  fit$equation$series <- fit$series
   fit
 }
 

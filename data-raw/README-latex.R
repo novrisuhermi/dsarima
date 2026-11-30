@@ -1,6 +1,7 @@
-# Renders the README example of summary(fit, style = "latex") as it looks in a
-# compiled document: man/figures/README-latex.svg. Run from the package root.
-# Needs pdflatex (with the booktabs, standalone and varwidth packages) and
+# Renders the README example of summary(fit, style = "latex"), the fitted
+# equation and the two tables, as it looks in a compiled document:
+# man/figures/README-latex.svg. Run from the package root. Needs pdflatex
+# (with the amsmath, booktabs, standalone and varwidth packages) and
 # pdftocairo (poppler).
 library(dsarima)
 
@@ -9,17 +10,19 @@ dir <- tempfile("readme-latex")
 dir.create(dir)
 ds_latex(fit, file = file.path(dir, "tables.tex"))
 
-# The tables are floats; set them in place, one below the other, on a text
-# width of 345pt (that of the article class), so captions wrap as in a paper.
+# The equation comes first. The tables are floats; set them in place, one
+# below the other, on a text width of 345pt (that of the article class), so
+# that the equation and the captions break as in a paper. The negative space
+# takes out the empty line that a display opening a paragraph leaves above it.
 writeLines(c(
   "\\documentclass[varwidth=345pt, border=14pt]{standalone}",
+  "\\usepackage{amsmath}",
   "\\usepackage{booktabs}",
   "\\makeatletter",
-  "\\newif\\if@dsfirst \\@dsfirsttrue",
-  "\\renewenvironment{table}[1][]{\\par\\if@dsfirst\\global\\@dsfirstfalse\\else\\bigskip\\fi",
-  "  \\def\\@captype{table}\\centering}{\\par}",
+  "\\renewenvironment{table}[1][]{\\par\\bigskip\\def\\@captype{table}\\centering}{\\par}",
   "\\makeatother",
   "\\begin{document}",
+  "\\vspace*{-\\baselineskip}",
   "\\input{tables.tex}",
   "\\end{document}"), file.path(dir, "doc.tex"))
 owd <- setwd(dir)

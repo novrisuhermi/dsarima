@@ -99,17 +99,27 @@ fit <- dsarima(elec_vic, order = c(0, 1, 1),
 fit
 ```
 
+Written out in full, with the moving average factors and the three
+differences multiplied out, the fitted model is one explicit equation. Its
+coefficients carry their own signs, so it reads the same whichever sign
+convention the factors are written in:
+
+```{r equation}
+fit$equation
+```
+
 The classic Box–Jenkins report adds the t tests, the correlations of the
-estimates, the Ljung–Box check of the residuals, the normality tests and the
+estimates, the Ljung–Box check of the residuals, the normality tests, the
 estimated factors (moving average coefficients follow the Box–Jenkins sign
-convention $1 - \theta_1 B$):
+convention $1 - \theta_1 B$) and the same explicit equation:
 
 ```{r classic}
 summary(fit, style = "classic")
 ```
 
 For a manuscript, `summary(fit, style = "latex")` (or `ds_latex()`) gives
-the same results as booktabs tables:
+the explicit equation as a numbered LaTeX equation (it needs
+`\usepackage{amsmath}`) and the same results as booktabs tables:
 
 ```{r latex}
 summary(fit, style = "latex")

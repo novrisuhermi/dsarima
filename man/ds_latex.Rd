@@ -3,11 +3,11 @@
 \name{ds_latex}
 \alias{ds_latex}
 \alias{toLatex.dsarima}
-\title{LaTeX tables of a fitted model}
+\title{LaTeX equation and tables of a fitted model}
 \usage{
 ds_latex(object, diagnostics = TRUE, lags = NULL, digits = 4L,
   sign = c("box-jenkins", "R"), caption = NULL, label = "tab:dsarima",
-  file = NULL)
+  file = NULL, equation = TRUE)
 
 \method{toLatex}{dsarima}(object, ...)
 }
@@ -32,7 +32,10 @@ ds_latex(object, diagnostics = TRUE, lags = NULL, digits = 4L,
 \item{label}{label of the table of estimates; the table of diagnostics
   gets the same label with the suffix \code{"-diag"}.}
 
-\item{file}{optional file name; the tables are then also written to it.}
+\item{file}{optional file name; the LaTeX code is then also written to it.}
+
+\item{equation}{start with the fitted model written out in full as a
+  numbered equation?}
 
 \item{...}{further arguments of \code{ds_latex()} (for \code{toLatex()}).}
 }
@@ -41,12 +44,22 @@ A character vector of class \code{"Latex"} with the LaTeX code (it
   is printed line by line); invisibly when \code{file} is given.
 }
 \description{
-Writes the estimates of a fitted model and, optionally, the diagnostic
-tests of its residuals as LaTeX tables with the rules of the booktabs
-package, ready to be pasted into a manuscript. \code{summary(fit, style =
-"latex")} and \code{toLatex(fit)} give the same tables.
+Writes the fitted model as a numbered equation with all factors and
+differences multiplied out, the estimates as a LaTeX table with the rules
+of the booktabs package and, optionally, the diagnostic tests of the
+residuals as a second table, ready to be pasted into a manuscript.
+\code{summary(fit, style = "latex")} and \code{toLatex(fit)} give the same
+output.
 }
 \details{
+The equation (see \code{\link{ds_equation}}) is set in an \code{equation}
+environment with \code{split}, so it needs \code{\\usepackage{amsmath}};
+its label is that of the table with the prefix \code{eq:} instead of
+\code{tab:} (\code{eq:dsarima} by default), and a line after it defines
+the symbols. Its coefficients carry their own signs, so it does not depend
+on \code{sign}. The lines are broken for a single-column page; for a
+narrower column, use \code{format(fit$equation, style = "latex", width = 18)}.
+
 Parameters are written with the usual symbols: \eqn{\mu}{mu} for the mean,
 \eqn{\phi_j}{phi_j} and \eqn{\theta_j}{theta_j} for the non-seasonal
 coefficients, \eqn{\Phi^{(s)}_j}{Phi^(s)_j} and \eqn{\Theta^{(s)}_j}{Theta^(s)_j}
@@ -64,7 +77,7 @@ LaTeX source itself is aligned for easy editing. The tables need
 fit <- dsarima(elec_vic, order = c(1, 1, 1),
                seasonal = list(c(1, 1, 1), c(0, 1, 1)), transform = "log")
 ds_latex(fit)
-ds_latex(fit, diagnostics = FALSE, sign = "R", digits = 3)
+ds_latex(fit, equation = FALSE, diagnostics = FALSE, sign = "R", digits = 3)
 tex <- tempfile(fileext = ".tex")
 ds_latex(fit, file = tex)
 }

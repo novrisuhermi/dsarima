@@ -229,7 +229,8 @@ classic_model_lines <- function(fit, maxw = 72L) {
   out
 }
 
-print_classic <- function(fit, tab = classic_table(fit), lb = lb_table(fit), nt = normality_test(fit)) {
+print_classic <- function(fit, tab = classic_table(fit), lb = lb_table(fit), nt = normality_test(fit),
+                          eq = ds_equation(fit)) {
   sp <- fit$spec
   labs <- c("Variance Estimate", "Std Error Estimate", "AIC", "SBC", "Number of Residuals")
   vals <- c(fmt_g(fit$sigma2), fmt_g(sqrt(fit$sigma2)), formatC(fit$criteria$aic, digits = 2L, format = "f"),
@@ -246,7 +247,8 @@ print_classic <- function(fit, tab = classic_table(fit), lb = lb_table(fit), nt 
   }
   blocks <- c(blocks, list(list(title = "Autocorrelation Check of Residuals", lines = classic_lb_lines(lb)),
                            list(title = "Normality Tests of Residuals", lines = classic_normality_lines(nt)),
-                           list(title = paste("Model for variable", fit$series), lines = classic_model_lines(fit))))
+                           list(title = paste("Model for variable", fit$series), lines = classic_model_lines(fit)),
+                           list(title = "Fitted Model Written Out in Full", lines = format(eq, digits = 5L, width = 72L))))
   print_blocks(blocks)
   invisible(fit)
 }

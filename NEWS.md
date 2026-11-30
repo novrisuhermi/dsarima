@@ -9,6 +9,12 @@
   t tests, Ljung-Box tests and normality tests.
 * `summary(fit, style = "latex")`, `ds_latex()` and `toLatex()`: booktabs
   tables of the estimates and of the diagnostic tests for manuscripts.
+* `fit$equation` and `ds_equation()`: the fitted model written out in full,
+  with all factors and differences multiplied out, as one explicit equation
+  whose coefficients carry their own signs (so it does not depend on the R or
+  the Box-Jenkins sign convention of the factors). `summary()` prints it in
+  both text layouts, and `ds_latex()` writes it as a numbered LaTeX equation
+  (`equation = TRUE`, needs amsmath).
 * `ds_check()`: complete diagnostic check (t tests of the coefficients,
   Ljung-Box tests at short and seasonal lags, Jarque-Bera, Shapiro-Wilk and
   Anderson-Darling normality tests) with decisions; `normality_test()`.

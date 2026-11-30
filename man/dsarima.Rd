@@ -66,6 +66,10 @@ An object of class \code{"dsarima"}, a list with components
   \item{n.used}{number of residuals \eqn{m} in the sum of squares.}
   \item{converged, iterations, time}{optimiser information.}
   \item{label}{a short description such as \code{"ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168]"}.}
+  \item{equation}{the fitted model written out in full, with all factors
+    and differences multiplied out, as \eqn{Z_t = c + \sum_j \pi_j Z_{t-j} +
+    a_t + \sum_k \vartheta_k a_{t-k}}{Z_t = c + sum pi_j Z[t-j] + a_t + sum vartheta_k a[t-k]};
+    see \code{\link{ds_equation}}.}
   and further components used by the methods.
 }
 \description{

@@ -68,6 +68,10 @@
 #'   \item{n.used}{number of residuals \eqn{m} in the sum of squares.}
 #'   \item{converged, iterations, time}{optimiser information.}
 #'   \item{label}{a short description such as \code{"ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168]"}.}
+#'   \item{equation}{the fitted model written out in full, with all factors
+#'     and differences multiplied out, as \eqn{Z_t = c + \sum_j \pi_j Z_{t-j} +
+#'     a_t + \sum_k \vartheta_k a_{t-k}}{Z_t = c + sum pi_j Z[t-j] + a_t + sum vartheta_k a[t-k]};
+#'     see \code{\link{ds_equation}}.}
 #'   and further components used by the methods.
 #'
 #' @references
@@ -229,7 +233,7 @@ dsarima <- function(y, order = c(0L, 0L, 0L), seasonal = list(), period = NULL, 
                       toupper(rt$type), rt$period, if (rt$type == "ar") "not stationary" else "not invertible"), call. = FALSE)
     }
   }
-  structure(list(
+  out <- structure(list(
     coef = theta, sigma2 = s2, var.coef = V, loglik = ll,
     aic = -2 * ll + 2 * (K + 1), bic = -2 * ll + log(m) * (K + 1),
     aicc = -2 * ll + 2 * (K + 1) + 2 * (K + 1) * (K + 2) / max(m - K - 2, 1),
@@ -244,6 +248,8 @@ dsarima <- function(y, order = c(0L, 0L, 0L), seasonal = list(), period = NULL, 
                 d = d, D = D, nd = nd, start = start, n = n, nw = nw, transform = transform,
                 conditioning = conditioning, xreg = xreg, X = X)
   ), class = "dsarima")
+  out$equation <- ds_equation(out)
+  out
 }
 
 # Residuals (and Jacobian) of a fitted model at other parameter values.

@@ -32,6 +32,11 @@ print.dsarima <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
 #' correlations of the estimates, autocorrelation check of the residuals and
 #' the estimated factors).
 #'
+#' Both layouts also show the fitted model written out in full, with all
+#' factors and differences multiplied out (see \code{\link{ds_equation}}).
+#' Its coefficients carry their own signs, so it reads the same whatever sign
+#' convention the factors use.
+#'
 #' In the classic report, moving average coefficients follow the Box-Jenkins
 #' sign convention \eqn{1 - \theta_1 B - \dots}{1 - theta_1 B - ...}, so they
 #' have the opposite sign of \code{coef(object)}. Parameters are named
@@ -49,7 +54,8 @@ print.dsarima <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
 #'   coefficient table \code{coefficients} (estimate, standard error, t value
 #'   and p-value with \eqn{m - k} degrees of freedom), the parameter table of
 #'   the classic report \code{classic_table}, the residual check \code{lb}, the
-#'   normality tests \code{normality} (see \code{\link{normality_test}}), the fit
+#'   normality tests \code{normality} (see \code{\link{normality_test}}), the
+#'   explicit equation \code{equation} (see \code{\link{ds_equation}}), the fit
 #'   statistics and the fitted object.
 #' @examples
 #' fit <- dsarima(log(elec_vic), order = c(0, 1, 1),
@@ -71,8 +77,10 @@ summary.dsarima <- function(object, style = c("R", "classic", "latex"), lags = s
   tv <- object$coef / se
   pv <- 2 * stats::pt(-abs(tv), df = m - K)
   coefs <- cbind(Estimate = object$coef, `Std. Error` = se, `t value` = tv, `Pr(>|t|)` = pv)
+  eq <- if (is.null(object$equation)) ds_equation(object) else object$equation
   structure(list(fit = object, style = style, coefficients = coefs, classic_table = classic_table(object),
-                 lb = lb_table(object, lags = lags), normality = normality_test(object)), class = "summary.dsarima")
+                 lb = lb_table(object, lags = lags), normality = normality_test(object), equation = eq),
+            class = "summary.dsarima")
 }
 
 #' @export
@@ -82,8 +90,9 @@ print.summary.dsarima <- function(x, digits = max(3L, getOption("digits") - 3L),
     print(x$latex)
     return(invisible(x))
   }
+  eq <- if (is.null(x$equation)) ds_equation(fit) else x$equation
   if (x$style == "classic") {
-    print_classic(fit, x$classic_table, x$lb, x$normality)
+    print_classic(fit, x$classic_table, x$lb, x$normality, eq)
     return(invisible(x))
   }
   cat("Model: ", fit$label, if (fit$spec$transform != "none") paste0(" on the ", fit$spec$transform, " scale"), "\n", sep = "")
@@ -93,6 +102,9 @@ print.summary.dsarima <- function(x, digits = max(3L, getOption("digits") - 3L),
     stats::printCoefmat(x$coefficients, digits = digits, signif.stars = TRUE, P.values = TRUE, has.Pvalue = TRUE)
     cat("\n")
   }
+  cat("Fitted model written out in full:\n")
+  cat(paste0("  ", format(eq, style = "text", width = getOption("width") - 2L)), sep = "\n")
+  cat("\n")
   cat(sprintf("Residual variance: %s (standard error %s) on %d degrees of freedom\n",
               format(signif(fit$sigma2, digits + 1L)), format(signif(sqrt(fit$sigma2), digits + 1L)),
               fit$n.used - length(fit$coef)))

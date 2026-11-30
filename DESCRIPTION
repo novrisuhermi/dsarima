@@ -14,8 +14,9 @@ Description: Box-Jenkins modelling (Box, Jenkins, Reinsel and Ljung (2015,
     the Levenberg-Marquardt algorithm, so that models with seasonal periods of
     several hundred observations are fitted in milliseconds. Results can be
     printed as a classic Box-Jenkins report with t tests, AIC and SBC,
-    correlations of the estimates, Ljung-Box and normality tests, or as
-    'LaTeX' tables for manuscripts. The package also provides identification
+    correlations of the estimates, Ljung-Box and normality tests and the
+    fitted model written out as one explicit equation, or as a 'LaTeX'
+    equation and tables for manuscripts. The package also provides identification
     tools (sample and theoretical autocorrelations at the seasonal and
     satellite lags, seasonal strength from a multiple seasonal decomposition),
     automatic modelling with an exhaustive order search, overfitting checks,

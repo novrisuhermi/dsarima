@@ -23,7 +23,8 @@ An object of class \code{"summary.dsarima"}: a list with the
   coefficient table \code{coefficients} (estimate, standard error, t value
   and p-value with \eqn{m - k} degrees of freedom), the parameter table of
   the classic report \code{classic_table}, the residual check \code{lb}, the
-  normality tests \code{normality} (see \code{\link{normality_test}}), the fit
+  normality tests \code{normality} (see \code{\link{normality_test}}), the
+  explicit equation \code{equation} (see \code{\link{ds_equation}}), the fit
   statistics and the fitted object.
 }
 \description{
@@ -34,6 +35,11 @@ correlations of the estimates, autocorrelation check of the residuals and
 the estimated factors).
 }
 \details{
+Both layouts also show the fitted model written out in full, with all
+factors and differences multiplied out (see \code{\link{ds_equation}}).
+Its coefficients carry their own signs, so it reads the same whatever sign
+convention the factors use.
+
 In the classic report, moving average coefficients follow the Box-Jenkins
 sign convention \eqn{1 - \theta_1 B - \dots}{1 - theta_1 B - ...}, so they
 have the opposite sign of \code{coef(object)}. Parameters are named
