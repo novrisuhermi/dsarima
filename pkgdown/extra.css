@@ -9,3 +9,25 @@ main {
 pre {
   font-size: 0.82rem;
 }
+/* Tables: one step below body text, code in cells at the size of the code blocks */
+main table.table {
+  font-size: 0.875rem;
+}
+main table.table code {
+  font-size: 0.9375em;
+}
+/* Columns sized by their content rather than pandoc's equal widths */
+main table.table col {
+  width: auto;
+}
+/* Small screens: a wide table scrolls sideways instead of being cut off */
+@media (max-width: 767.98px) {
+  main table.table {
+    display: block;
+    overflow-x: auto;
+  }
+  main table.table th,
+  main table.table td {
+    hyphens: manual;
+  }
+}
