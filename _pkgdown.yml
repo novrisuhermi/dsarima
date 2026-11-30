@@ -14,10 +14,11 @@ navbar:
 
 reference:
 - title: Estimation
-  desc: Conditional least squares in compiled code and its reports.
+  desc: Conditional least squares in compiled code and its reports, including LaTeX tables.
   contents:
   - dsarima
   - summary.dsarima
+  - ds_latex
   - residuals.dsarima
 - title: Diagnostic checking
   desc: t tests of the coefficients, Ljung-Box tests, normality tests and overfitting.
