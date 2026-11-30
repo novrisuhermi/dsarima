@@ -1,16 +1,73 @@
 # Classic estimation report ----------------------------------------------
+#
+# The report is plain text built from blocks of lines. Every block is laid
+# out with exact column widths (numbers right-aligned with a common number of
+# decimals, so that the decimal points line up), every block and title is
+# centred on the width of the widest block, and no line has trailing blanks.
 
 fmt_p_classic <- function(p) {
-  out <- ifelse(is.na(p), ".", ifelse(p < 1e-4, "<.0001", sub("^0\\.", ".", formatC(p, digits = 4L, format = "f"))))
+  ifelse(is.na(p), ".", ifelse(p < 1e-4, "<.0001", sub("^0\\.", ".", formatC(p, digits = 4L, format = "f"))))
+}
+
+# A common number of decimals (at most `digits`) within `width` characters.
+fmt_fixed <- function(x, digits = 5L, width = 12L) {
+  out <- rep(".", length(x))
+  ok <- is.finite(x)
+  if (!any(ok)) return(out)
+  for (d in seq.int(digits, 0L)) {
+    s <- formatC(x[ok], digits = d, format = "f")
+    if (max(nchar(s)) <= width) {
+      out[ok] <- s
+      return(out)
+    }
+  }
+  out[ok] <- formatC(x[ok], digits = max(1L, width - 7L), format = "e")
   out
 }
 
-fmt_num <- function(x, digits = 5L) {
-  out <- formatC(x, digits = digits, format = "f")
-  big <- abs(x) >= 1e5 | (abs(x) < 1e-3 & x != 0)
-  out[big & !is.na(x)] <- formatC(x[big & !is.na(x)], digits = 6L, format = "g")
-  out[is.na(x)] <- "."
-  out
+# A single statistic with up to seven significant digits in at most 12
+# characters, in fixed notation when it fits.
+fmt_g <- function(x, digits = 7L) {
+  if (!is.finite(x)) return(".")
+  s <- format(signif(x, digits), scientific = FALSE, trim = TRUE)
+  if (nchar(s) > 12L) s <- formatC(x, digits = 6L, format = "g")
+  s
+}
+
+rtrim <- function(x) sub(" +$", "", x)
+
+# Columns of cells under (possibly multi-line, bottom-aligned) headers.
+txt_table <- function(cols, header, align = rep("r", length(cols)), sep = "  ") {
+  hl <- max(lengths(header))
+  header <- lapply(header, function(h) c(rep("", hl - length(h)), h))
+  w <- vapply(seq_along(cols), function(j) max(nchar(c(cols[[j]], header[[j]]))), 0L)
+  cell <- function(v, j) formatC(v, width = if (align[j] == "l") -w[j] else w[j])
+  row <- function(i, src) rtrim(paste(vapply(seq_along(cols), function(j) cell(src[[j]][i], j), ""), collapse = sep))
+  c(vapply(seq_len(hl), row, "", src = header), vapply(seq_along(cols[[1]]), row, "", src = cols))
+}
+
+# Label-value pairs; the values are right-aligned, and a footnote (if any)
+# ends at the same column as the values.
+txt_pairs <- function(labels, values, note = NULL, sep = "    ", values.align = "r") {
+  if (!length(labels)) return(note)
+  wv <- max(nchar(values))
+  wl <- max(nchar(labels))
+  if (!is.null(note)) wl <- max(wl, max(nchar(note)) - nchar(sep) - wv)
+  c(rtrim(paste0(formatC(labels, width = -wl), sep, formatC(values, width = if (values.align == "l") -wv else wv))), note)
+}
+
+center_line <- function(x, W) rtrim(paste0(strrep(" ", max(0L, (W - nchar(x)) %/% 2L)), x))
+
+# Prints blocks list(title, lines), all centred on the widest block.
+print_blocks <- function(blocks) {
+  W <- max(unlist(lapply(blocks, function(b) c(nchar(b$title), nchar(b$lines)))), 0L)
+  for (b in blocks) {
+    if (!is.null(b$title)) cat(center_line(b$title, W), "\n\n", sep = "")
+    ind <- strrep(" ", max(0L, (W - max(nchar(b$lines), 0L)) %/% 2L))
+    cat(rtrim(paste0(ind, b$lines)), sep = "\n")
+    cat("\n")
+  }
+  invisible(W)
 }
 
 # Parameter table of the classic report: names, signs and ordering MU, MA, AR, NUM.
@@ -45,94 +102,145 @@ classic_table <- function(fit) {
   do.call(rbind, rows)
 }
 
-print_classic <- function(fit, tab = classic_table(fit), lb = lb_table(fit), nt = normality_test(fit)) {
+classic_param_lines <- function(tab) {
+  if (!nrow(tab)) return("No parameters were estimated.")
+  hasvar <- any(nzchar(tab$Variable))
+  tv <- ifelse(is.finite(tab$tValue), formatC(tab$tValue, digits = 2L, format = "f"), ".")
+  cols <- list(tab$Parameter, fmt_fixed(tab$Estimate, 5L, 15L), fmt_fixed(tab$StdError, 5L, 15L), tv,
+               fmt_p_classic(tab$p), as.character(tab$Lag))
+  header <- list("Parameter", "Estimate", c("Standard", "Error"), "t Value", c("Approx", "Pr > |t|"), "Lag")
+  align <- c("l", "r", "r", "r", "r", "r")
+  if (hasvar) {
+    cols <- c(cols, list(tab$Variable))
+    header <- c(header, list("Variable"))
+    align <- c(align, "l")
+  }
+  txt_table(cols, header, align)
+}
+
+classic_corr_lines <- function(C, names, maxw = 76L) {
+  vals <- matrix(ifelse(is.finite(C), formatC(C, digits = 3L, format = "f"), "."), nrow(C))
+  nmw <- max(nchar(c(names, "Parameter")))
+  colw <- pmax(nchar(names), 6L)
+  chunks <- list()
+  cur <- integer(0)
+  width <- nmw
+  for (j in seq_along(names)) {
+    if (length(cur) && width + 2L + colw[j] > maxw) {
+      chunks <- c(chunks, list(cur))
+      cur <- integer(0)
+      width <- nmw
+    }
+    cur <- c(cur, j)
+    width <- width + 2L + colw[j]
+  }
+  chunks <- c(chunks, list(cur))
+  out <- character(0)
+  for (ci in seq_along(chunks)) {
+    cc <- chunks[[ci]]
+    tb <- txt_table(c(list(names), lapply(cc, function(j) vals[, j])), c(list("Parameter"), as.list(names[cc])),
+                    c("l", rep("r", length(cc))))
+    out <- c(out, if (ci > 1L) "", tb)
+  }
+  out
+}
+
+# Ljung-Box table with the autocorrelations under a dashed spanning header.
+classic_lb_lines <- function(lb) {
+  lb <- lb[!is.na(lb$p.value), , drop = FALSE]
+  if (!nrow(lb)) return("No lag with positive degrees of freedom.")
+  left <- txt_table(list(as.character(lb$lag), formatC(lb$statistic, digits = 2L, format = "f"), as.character(lb$df),
+                         fmt_p_classic(lb$p.value)),
+                    list(c("To", "Lag"), c("Chi-", "Square"), "DF", c("Pr >", "ChiSq")))
+  acs <- lapply(lb$acf, function(a) formatC(a, digits = 3L, format = "f"))
+  wa <- max(nchar(unlist(acs)), 6L)
+  na <- max(lengths(acs))
+  right <- vapply(acs, function(a) paste(formatC(c(a, rep("", na - length(a))), width = wa), collapse = " "), "")
+  span <- na * wa + na - 1L
+  lab <- "Autocorrelations"
+  nd <- max(span - nchar(lab), 2L)
+  head2 <- paste0(strrep("-", nd %/% 2L), lab, strrep("-", nd - nd %/% 2L))
+  wl <- max(nchar(left))
+  pad <- function(x) formatC(x, width = -wl)
+  c(left[1L], paste0(pad(left[2L]), "   ", head2), rtrim(paste0(pad(left[-(1:2)]), "   ", right)))
+}
+
+classic_normality_lines <- function(nt) {
+  tb <- txt_table(list(nt$test, fmt_fixed(nt$statistic, 4L, 12L), fmt_p_classic(nt$p.value)),
+                  list("Test", "Statistic", c("Approx", "p Value")), c("l", "r", "r"))
+  sk <- attr(nt, "skewness")
+  ku <- attr(nt, "kurtosis")
+  extra <- if (!is.null(sk)) c("", txt_pairs(c("Skewness", "Kurtosis"), fmt_fixed(c(sk, ku), 4L, 12L))) else character(0)
+  note <- if (any(is.na(nt$p.value))) c("", "* Shapiro-Wilk is computed for at most 5000 residuals.") else character(0)
+  c(tb, extra, note)
+}
+
+classic_model_lines <- function(fit, maxw = 72L) {
   sp <- fit$spec
-  w <- 78L
-  ctr <- function(s) cat(formatC(s, width = (w + nchar(s)) %/% 2L), "\n", sep = "")
-  ctr("Conditional Least Squares Estimation")
-  cat("\n")
-  if (nrow(tab)) {
-    hasvar <- any(nzchar(tab$Variable))
-    cat(sprintf("%-11s %12s %12s %9s %9s %6s%s\n", "", "", "Standard", "", "Approx", "", if (hasvar) "" else ""))
-    cat(sprintf("%-11s %12s %12s %9s %9s %6s%s\n", "Parameter", "Estimate", "Error", "t Value", "Pr > |t|", "Lag",
-                if (hasvar) "  Variable" else ""))
-    for (i in seq_len(nrow(tab))) {
-      cat(sprintf("%-11s %12s %12s %9s %9s %6d%s\n", tab$Parameter[i], fmt_num(tab$Estimate[i]), fmt_num(tab$StdError[i]),
-                  formatC(tab$tValue[i], digits = 2L, format = "f"), fmt_p_classic(tab$p[i]), tab$Lag[i],
-                  if (hasvar) paste0("  ", tab$Variable[i]) else ""))
-    }
-    cat("\n")
-  }
-  stat <- function(lab, val) cat(sprintf("%28s%-24s %14s\n", "", lab, val))
-  ex <- fit$expansion
+  labs <- character(0)
+  vals <- character(0)
   if (sp$include.mean) {
-    mu <- fit$coef[sp$k + 1L]
-    stat("Constant Estimate", formatC(mu * (1 - sum(ex$ar$coef)), digits = 6L, format = "g"))
+    labs <- c(labs, "Estimated Mean")
+    vals <- c(vals, fmt_g(fit$coef[sp$k + 1L]))
   }
-  stat("Variance Estimate", formatC(fit$sigma2, digits = 6L, format = "g"))
-  stat("Std Error Estimate", formatC(sqrt(fit$sigma2), digits = 6L, format = "g"))
-  stat("AIC", formatC(fit$criteria$aic, digits = 2L, format = "f"))
-  stat("SBC", formatC(fit$criteria$sbc, digits = 2L, format = "f"))
-  stat("Number of Residuals", format(fit$n.used))
-  cat(sprintf("%28s%s\n\n", "", "* AIC and SBC from the conditional likelihood."))
-  if (nrow(tab) > 1L) {
-    ctr("Correlations of Parameter Estimates")
-    cat("\n")
-    V <- fit$var.coef[tab$index, tab$index, drop = FALSE]
-    C <- suppressWarnings(stats::cov2cor(V))
-    nmw <- max(9L, max(nchar(tab$Parameter)) + 1L)
-    cols <- split(seq_len(nrow(tab)), ceiling(seq_len(nrow(tab)) / 7L))
-    for (cc in cols) {
-      cat(formatC("Parameter", width = -nmw), paste(formatC(tab$Parameter[cc], width = 9L), collapse = ""), "\n", sep = "")
-      for (i in seq_len(nrow(tab))) cat(formatC(tab$Parameter[i], width = -nmw), paste(formatC(C[i, cc], digits = 3L, format = "f", width = 9L), collapse = ""), "\n", sep = "")
-      cat("\n")
-    }
-  }
-  print_lb_classic(lb, "Autocorrelation Check of Residuals")
-  cat("\n")
-  ctr("Normality Tests of Residuals")
-  cat("\n")
-  cat(sprintf("%-22s %12s %10s   %s\n", "Test", "Statistic", "Pr > Stat", ""))
-  for (i in seq_len(nrow(nt))) {
-    cat(sprintf("%-22s %12s %10s   %s\n", nt$test[i], if (is.na(nt$statistic[i])) "." else formatC(nt$statistic[i], digits = 4L, format = "f"),
-                fmt_p_classic(nt$p.value[i]), nt$note[i]))
-  }
-  cat("\n")
-  ctr(paste0("Model for variable ", fit$series))
-  cat("\n")
-  if (sp$include.mean) stat("Estimated Mean", formatC(fit$coef[sp$k + 1L], digits = 6L, format = "g"))
   difl <- c(rep(1L, sp$d), unlist(lapply(seq_along(sp$period), function(k) rep(sp$period[k], sp$D[k]))))
-  if (length(difl)) stat("Period(s) of Differencing", paste(difl, collapse = ","))
-  if (!sp$include.mean) cat(sprintf("%28s%s\n", "", "No mean term in this model."))
-  if (sp$transform != "none") cat(sprintf("%28s%s\n", "", paste0("Variable transformed by ", sp$transform, "().")))
-  cat("\n")
+  if (length(difl)) {
+    labs <- c(labs, "Period(s) of Differencing")
+    vals <- c(vals, paste(difl, collapse = ","))
+  }
+  if (sp$transform != "none") {
+    labs <- c(labs, "Transformation")
+    vals <- c(vals, paste0(sp$transform, "(y)"))
+  }
+  out <- txt_pairs(labs, vals, values.align = "l")
+  if (!sp$include.mean) out <- c(out, "No mean term in this model.")
   for (type in c("ar", "ma")) {
     fi <- which(vapply(sp$fac, function(f) f$type, "") == type)
     if (!length(fi)) next
-    ctr(if (type == "ar") "Autoregressive Factors" else "Moving Average Factors")
-    cat("\n")
+    out <- c(out, "", if (type == "ar") "Autoregressive Factors" else "Moving Average Factors")
+    nw <- nchar(length(fi))
     for (jj in seq_along(fi)) {
       f <- sp$fac[[fi[jj]]]
       cf <- fit$coef[sp$idx[[fi[jj]]]]
       term <- if (type == "ar") -cf else cf
-      txt <- paste0(ifelse(term < 0, " - ", " + "), formatC(abs(term), digits = 5L, format = "f"), " B**(", f$lags, ")", collapse = "")
-      cat(sprintf("%12sFactor %d:  1%s\n", "", jj, txt))
+      terms <- paste0(ifelse(term < 0, "- ", "+ "), formatC(abs(term), digits = 5L, format = "f"), " B**(", f$lags, ")")
+      prefix <- sprintf("Factor %*d:  ", nw, jj)
+      line <- paste0(prefix, "1")
+      for (tm in terms) {
+        cand <- paste(line, tm)
+        if (nchar(cand) > maxw && nchar(line) > nchar(prefix) + 1L) {
+          out <- c(out, line)
+          line <- paste0(strrep(" ", nchar(prefix) + 2L), tm)
+        } else {
+          line <- cand
+        }
+      }
+      out <- c(out, line)
     }
-    cat("\n")
   }
-  invisible(fit)
+  out
 }
 
-print_lb_classic <- function(lb, title) {
-  w <- 78L
-  cat(formatC(title, width = (w + nchar(title)) %/% 2L), "\n\n", sep = "")
-  cat(sprintf("%6s %10s %5s %9s   %s\n", "To", "Chi-", "", "Pr >", ""))
-  cat(sprintf("%6s %10s %5s %9s   %s\n", "Lag", "Square", "DF", "ChiSq", "--------------------Autocorrelations--------------------"))
-  for (i in seq_len(nrow(lb))) {
-    ac <- lb$acf[[i]]
-    cat(sprintf("%6d %10.2f %5d %9s   %s\n", lb$lag[i], lb$statistic[i], lb$df[i], fmt_p_classic(lb$p.value[i]),
-                paste(formatC(ac, digits = 3L, format = "f", width = 7L), collapse = " ")))
+print_classic <- function(fit, tab = classic_table(fit), lb = lb_table(fit), nt = normality_test(fit)) {
+  sp <- fit$spec
+  labs <- c("Variance Estimate", "Std Error Estimate", "AIC", "SBC", "Number of Residuals")
+  vals <- c(fmt_g(fit$sigma2), fmt_g(sqrt(fit$sigma2)), formatC(fit$criteria$aic, digits = 2L, format = "f"),
+            formatC(fit$criteria$sbc, digits = 2L, format = "f"), format(fit$n.used))
+  if (sp$include.mean) {
+    labs <- c("Constant Estimate", labs)
+    vals <- c(fmt_g(fit$coef[sp$k + 1L] * (1 - sum(fit$expansion$ar$coef))), vals)
   }
+  blocks <- list(list(title = "Conditional Least Squares Estimation", lines = classic_param_lines(tab)),
+                 list(title = NULL, lines = txt_pairs(labs, vals, note = "* AIC and SBC from the conditional likelihood.")))
+  if (nrow(tab) > 1L) {
+    C <- suppressWarnings(stats::cov2cor(fit$var.coef[tab$index, tab$index, drop = FALSE]))
+    blocks <- c(blocks, list(list(title = "Correlations of Parameter Estimates", lines = classic_corr_lines(C, tab$Parameter))))
+  }
+  blocks <- c(blocks, list(list(title = "Autocorrelation Check of Residuals", lines = classic_lb_lines(lb)),
+                           list(title = "Normality Tests of Residuals", lines = classic_normality_lines(nt)),
+                           list(title = paste("Model for variable", fit$series), lines = classic_model_lines(fit))))
+  print_blocks(blocks)
+  invisible(fit)
 }
 
 #' Ljung-Box tables at several lags
@@ -220,16 +328,13 @@ ds_identify <- function(y, period = NULL, d = 0L, D = NULL, transform = c("none"
 
 #' @export
 print.ds_identify <- function(x, ...) {
-  stat <- function(lab, val) cat(sprintf("%8s%-42s %14s\n", "", lab, val))
-  cat("\n", formatC(paste("Name of Variable =", x$series), width = 52L), "\n\n", sep = "")
   difl <- c(rep(1L, x$d), unlist(lapply(seq_along(x$period), function(k) rep(x$period[k], x$D[k]))))
-  if (length(difl)) stat("Period(s) of Differencing", paste(difl, collapse = ","))
-  if (x$transform != "none") stat("Transformation", x$transform)
-  stat("Mean of Working Series", formatC(x$mean, digits = 6L, format = "g"))
-  stat("Standard Deviation", formatC(x$sd, digits = 6L, format = "g"))
-  stat("Number of Observations", format(x$n))
-  if (x$n.diff > 0) stat("Observation(s) eliminated by differencing", format(x$n.diff))
-  cat("\n")
-  print_lb_classic(x$white_noise, "Autocorrelation Check for White Noise")
+  labs <- c(if (length(difl)) "Period(s) of Differencing", if (x$transform != "none") "Transformation",
+            "Mean of Working Series", "Standard Deviation", "Number of Observations",
+            if (x$n.diff > 0) "Observation(s) eliminated by differencing")
+  vals <- c(if (length(difl)) paste(difl, collapse = ","), if (x$transform != "none") paste0(x$transform, "(y)"),
+            fmt_g(x$mean), fmt_g(x$sd), format(x$n), if (x$n.diff > 0) format(x$n.diff))
+  print_blocks(list(list(title = paste("Name of Variable =", x$series), lines = txt_pairs(labs, vals)),
+                    list(title = "Autocorrelation Check for White Noise", lines = classic_lb_lines(x$white_noise))))
   invisible(x)
 }

@@ -52,12 +52,16 @@ normality_test <- function(x) {
           else if (AA < 0.6) exp(0.9177 - 4.279 * AA - 1.38 * AA^2)
           else if (AA < 10) exp(1.2937 - 5.709 * AA + 0.0186 * AA^2)
           else 3.7e-24
-  data.frame(test = c("Jarque-Bera", "Shapiro-Wilk", "Anderson-Darling"),
+  out <- data.frame(test = c("Jarque-Bera", "Shapiro-Wilk", "Anderson-Darling"),
              statistic = c(jb, if (is.null(sw)) NA_real_ else unname(sw$statistic), A),
              df = c(2L, NA_integer_, NA_integer_),
              p.value = c(stats::pchisq(jb, 2, lower.tail = FALSE), if (is.null(sw)) NA_real_ else sw$p.value, min(1, max(0, p_ad))),
              note = c(sprintf("skewness %.3f, kurtosis %.3f", sk, ku), if (is.null(sw)) "not computed for n > 5000" else "", ""),
              stringsAsFactors = FALSE)
+  attr(out, "skewness") <- sk
+  attr(out, "kurtosis") <- ku
+  attr(out, "n") <- n
+  out
 }
 
 #' Complete diagnostic check of a fitted model

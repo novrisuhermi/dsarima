@@ -39,3 +39,27 @@ test_that("summary, print and identification run", {
   expect_equal(idn$n, 1823L)
   expect_output(print(idn), "Autocorrelation Check for White Noise")
 })
+
+test_that("the classic report is tidy plain text", {
+  set.seed(1)
+  x <- rnorm(length(dssim$mixed))
+  fits <- list(fit_air(),
+               dsarima(1e6 * (dssim$mixed + 2 * x), order = c(1, 0, 0), seasonal = list(c(0, 0, 1), c(1, 0, 0)),
+                       xreg = cbind(temperature = x)),
+               dsarima(log(elec_vic), order = c(0, 1, 0), seasonal = list(c(0, 1, 1), c(0, 1, 1)),
+                       ar.lags = c(1:8, 23, 25, 47, 49)),
+               dsarima(log(elec_vic), order = c(0, 1, 0), seasonal = list(c(0, 1, 0), c(0, 1, 0))))
+  for (f in fits) {
+    out <- capture.output(print(summary(f, style = "classic")))
+    expect_false(any(grepl(" $", out)))
+    expect_lte(max(nchar(out)), 80L)
+    lines <- dsarima:::classic_param_lines(dsarima:::classic_table(f))
+    if (length(lines) > 2L) {
+      w <- regexpr("Estimate", lines[2L]) + 7L
+      dots <- regexpr(".", substr(lines[-(1:2)], 1L, w), fixed = TRUE)
+      expect_equal(length(unique(dots)), 1L)
+    }
+  }
+  out <- capture.output(print(ds_identify(log(elec_vic), d = 1, D = c(1, 1), plot = FALSE)))
+  expect_false(any(grepl(" $", out)))
+})
