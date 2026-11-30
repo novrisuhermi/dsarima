@@ -139,9 +139,35 @@ simulation study.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">auto.dsarima</span><span class="op">(</span><span class="va">elec_vic</span>, transform <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># a quick search over 64 models</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">auto.dsarima</span><span class="op">(</span><span class="va">m4_h410</span>, transform <span class="op">=</span> <span class="st">"log"</span>, max.p <span class="op">=</span> <span class="fl">1</span>, max.q <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ARIMA(1,0,1)(0,0,0)[24](0,1,1)[168] on the log scale</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Series: m4_h410</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Method: conditional least squares (pre-sample values set to zero)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          ar1      ma1  sma168_1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       0.7544  -0.2332   -0.5499</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> s.e.  0.0370   0.0548    0.0330</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sigma^2 = 0.032342,  conditional log likelihood = 236.54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AIC = -465.08   AICc = -465.02   BIC = -446.38</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 792 residuals; 168 observations used for differencing and conditioning</span>
+<span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">differences</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  d D1 D2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0  0  1 </span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">selection</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model"</span>, <span class="st">"k"</span>, <span class="st">"SBC"</span>, <span class="st">"n.insig"</span>, <span class="st">"LB.p"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                 model k       SBC n.insig       LB.p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 ARIMA(1,0,1)(0,0,0)[24](0,1,1)[168] 3 -453.0515       0 0.08186189</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 ARIMA(1,0,1)(0,0,0)[24](1,1,1)[168] 4 -450.3346       0 0.06869588</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 ARIMA(1,0,1)(0,0,1)[24](0,1,1)[168] 4 -447.5307       1 0.07182815</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 ARIMA(1,0,1)(1,0,0)[24](0,1,1)[168] 4 -447.5292       1 0.07161650</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 ARIMA(1,0,1)(0,0,1)[24](1,1,1)[168] 5 -444.5189       2 0.05830834</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 ARIMA(1,0,1)(1,0,0)[24](1,1,1)[168] 5 -444.5157       2 0.05817778</span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="co"># hourly electricity demand (the default search covers 144 models)</span></span></span>
+<span class="r-in"><span><span class="fu">auto.dsarima</span><span class="op">(</span><span class="va">elec_vic</span>, transform <span class="op">=</span> <span class="st">"log"</span>, max.p <span class="op">=</span> <span class="fl">1</span>, max.q <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] on the log scale</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Series: elec_vic</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Method: conditional least squares (pre-sample values set to zero)</span>
@@ -154,14 +180,6 @@ simulation study.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> sigma^2 = 0.00010848,  conditional log likelihood = 5736.83</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> AIC = -11461.66   AICc = -11461.62   BIC = -11428.61</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1823 residuals; 193 observations used for differencing and conditioning</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">selection</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model"</span>, <span class="st">"k"</span>, <span class="st">"SBC"</span>, <span class="st">"n.insig"</span>, <span class="st">"LB.p"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                 model k       SBC n.insig         LB.p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] 5 -11436.12       0 2.540457e-11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 ARIMA(2,1,0)(1,1,1)[24](0,1,1)[168] 5 -11433.14       0 2.556622e-12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 ARIMA(0,1,2)(1,1,1)[24](0,1,1)[168] 5 -11430.40       0 1.902922e-13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 ARIMA(2,1,1)(1,1,1)[24](0,1,1)[168] 6 -11429.56       2 9.492318e-11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 ARIMA(1,1,2)(1,1,1)[24](0,1,1)[168] 6 -11428.79       2 2.588374e-11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 ARIMA(1,1,1)(1,1,1)[24](1,1,1)[168] 6 -11428.64       1 1.835221e-11</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

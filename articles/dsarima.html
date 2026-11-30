@@ -259,6 +259,51 @@ B</span>):</p>
 <span><span class="co">#&gt;                Factor 1:  1 + 0.53362 B**(1)</span></span>
 <span><span class="co">#&gt;                Factor 2:  1 - 0.68482 B**(24)</span></span>
 <span><span class="co">#&gt;                Factor 3:  1 - 0.73615 B**(168)</span></span></code></pre></div>
+<p>For a manuscript, <code>summary(fit, style = "latex")</code> (or
+<code><a href="../reference/ds_latex.html">ds_latex()</a></code>) gives the same results as booktabs tables:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span>, style <span class="op">=</span> <span class="st">"latex"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; % ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168], conditional least squares (dsarima); needs \usepackage{booktabs}</span></span>
+<span><span class="co">#&gt; \begin{table}[htbp]</span></span>
+<span><span class="co">#&gt;   \centering</span></span>
+<span><span class="co">#&gt;   \caption{ARIMA$(0,1,1)(0,1,1)_{24}(0,1,1)_{168}$ model for \texttt{elec\_vic} (log scale): conditional least squares estimates.}</span></span>
+<span><span class="co">#&gt;   \label{tab:dsarima}</span></span>
+<span><span class="co">#&gt;   \begin{tabular}{lrrrrr}</span></span>
+<span><span class="co">#&gt;     \toprule</span></span>
+<span><span class="co">#&gt;     Parameter            &amp; Lag &amp; Estimate  &amp; Std.\ error &amp; $t$ value &amp; $p$-value \\</span></span>
+<span><span class="co">#&gt;     \midrule</span></span>
+<span><span class="co">#&gt;     $\theta_{1}$         &amp; 1   &amp; $-0.5336$ &amp; $0.0198$    &amp; $-26.91$  &amp; $&lt;0.0001$ \\</span></span>
+<span><span class="co">#&gt;     $\Theta^{(24)}_{1}$  &amp; 24  &amp; $0.6848$  &amp; $0.0175$    &amp; $39.10$   &amp; $&lt;0.0001$ \\</span></span>
+<span><span class="co">#&gt;     $\Theta^{(168)}_{1}$ &amp; 168 &amp; $0.7362$  &amp; $0.0173$    &amp; $42.53$   &amp; $&lt;0.0001$ \\</span></span>
+<span><span class="co">#&gt;     \bottomrule</span></span>
+<span><span class="co">#&gt;   \end{tabular}</span></span>
+<span><span class="co">#&gt;   \par\smallskip</span></span>
+<span><span class="co">#&gt;   {\footnotesize $\hat\sigma_a^2 = 0.0001119344$, AIC $= -11408.47$, SBC $= -11391.95$, $m = 1823$ residuals; moving average factors written as $1 - \theta_1 B - \cdots$.\par}</span></span>
+<span><span class="co">#&gt; \end{table}</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; % Diagnostic tests of the residuals of ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168] (dsarima)</span></span>
+<span><span class="co">#&gt; \begin{table}[htbp]</span></span>
+<span><span class="co">#&gt;   \centering</span></span>
+<span><span class="co">#&gt;   \caption{ARIMA$(0,1,1)(0,1,1)_{24}(0,1,1)_{168}$ model for \texttt{elec\_vic}: Ljung--Box tests of no autocorrelation up to each lag and normality tests of the residuals.}</span></span>
+<span><span class="co">#&gt;   \label{tab:dsarima-diag}</span></span>
+<span><span class="co">#&gt;   \begin{tabular}{lrrr}</span></span>
+<span><span class="co">#&gt;     \toprule</span></span>
+<span><span class="co">#&gt;     Test                    &amp; Statistic  &amp; df    &amp; $p$-value \\</span></span>
+<span><span class="co">#&gt;     \midrule</span></span>
+<span><span class="co">#&gt;     \multicolumn{4}{l}{\emph{Ljung--Box}} \\</span></span>
+<span><span class="co">#&gt;     \quad lag 12            &amp; $124.87$   &amp; $9$   &amp; $&lt;0.0001$ \\</span></span>
+<span><span class="co">#&gt;     \quad lag 24            &amp; $165.53$   &amp; $21$  &amp; $&lt;0.0001$ \\</span></span>
+<span><span class="co">#&gt;     \quad lag 48            &amp; $227.32$   &amp; $45$  &amp; $&lt;0.0001$ \\</span></span>
+<span><span class="co">#&gt;     \quad lag 168           &amp; $444.50$   &amp; $165$ &amp; $&lt;0.0001$ \\</span></span>
+<span><span class="co">#&gt;     \quad lag 336           &amp; $635.42$   &amp; $333$ &amp; $&lt;0.0001$ \\</span></span>
+<span><span class="co">#&gt;     \multicolumn{4}{l}{\emph{Normality}} \\</span></span>
+<span><span class="co">#&gt;     \quad Jarque--Bera      &amp; $274.3100$ &amp; $2$   &amp; $&lt;0.0001$ \\</span></span>
+<span><span class="co">#&gt;     \quad Shapiro--Wilk     &amp; $0.9805$   &amp;       &amp; $&lt;0.0001$ \\</span></span>
+<span><span class="co">#&gt;     \quad Anderson--Darling &amp; $7.2703$   &amp;       &amp; $&lt;0.0001$ \\</span></span>
+<span><span class="co">#&gt;     \bottomrule</span></span>
+<span><span class="co">#&gt;   \end{tabular}</span></span>
+<span><span class="co">#&gt;   \par\smallskip{\footnotesize Skewness $-0.003$, kurtosis $4.900$.\par}</span></span>
+<span><span class="co">#&gt; \end{table}</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="diagnostic-checking">Diagnostic checking<a class="anchor" aria-label="anchor" href="#diagnostic-checking"></a>
@@ -267,7 +312,7 @@ B</span>):</p>
 decision for each: t tests of the coefficients, Ljung–Box tests at the
 short and the seasonal lags, and the Jarque–Bera, Shapiro–Wilk and
 Anderson–Darling tests of normality.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds_check.html">ds_check</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Diagnostic check of ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168] for elec_vic (alpha = 0.05)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -294,7 +339,7 @@ Anderson–Darling tests of normality.</p>
 <span><span class="co">#&gt; All ARMA coefficients significant: yes | residuals white noise at all lags: no | residuals normal (Jarque-Bera): no</span></span></code></pre></div>
 <p>The residuals are still autocorrelated. <code><a href="../reference/overfit.html">overfit()</a></code> adds
 one term to each of the six factors in turn:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/overfit.html">overfit</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"added"</span>, <span class="st">"estimate"</span>, <span class="st">"t.value"</span>, <span class="st">"p.value"</span>, <span class="st">"dSBC"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                added     estimate    t.value      p.value       dSBC</span></span>
 <span><span class="co">#&gt; 1            AR: ar1  0.279671998  6.8126093 1.298409e-11 -30.053616</span></span>
@@ -313,10 +358,10 @@ the weekly ones are not, so the model can be extended.</p>
 <code><a href="../reference/auto_dsarima.html">auto_dsarima()</a></code>) chooses the differences and searches all
 <span class="math inline">3 \times 3 \times 2^4 = 144</span>
 combinations of the orders in a few seconds:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/auto_dsarima.html">auto.dsarima</a></span><span class="op">(</span><span class="va">elec_vic</span>, transform <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    user  system elapsed </span></span>
-<span><span class="co">#&gt;   8.925   0.004   8.930</span></span>
+<span><span class="co">#&gt;   8.875   0.012   8.888</span></span>
 <span><span class="va">fit2</span></span>
 <span><span class="co">#&gt; ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] on the log scale</span></span>
 <span><span class="co">#&gt; Series: elec_vic</span></span>
@@ -341,7 +386,7 @@ combinations of the orders in a few seconds:</p>
 <p>In a simulation study with six known models,
 <code><a href="../reference/auto_dsarima.html">auto.dsarima()</a></code> recovered the exact model in 117 of 120
 series; see the article <em>Automatic modelling</em> on the website.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds_check.html">ds_check</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span><span class="op">$</span><span class="va">verdict</span></span>
 <span><span class="co">#&gt; all_significant     white_noise          normal </span></span>
 <span><span class="co">#&gt;            TRUE           FALSE           FALSE</span></span>
@@ -365,11 +410,11 @@ errors from the <span class="math inline">\psi</span>-weights of the
 full model, <span class="math inline">\mathrm{SE}_h =
 \hat\sigma_a\big(\sum_{j&lt;h}\psi_j^2\big)^{1/2}</span>; on the log
 scale the forecasts and the interval limits are transformed back.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/forecast.html" class="external-link">forecast</a></span><span class="op">(</span><span class="va">fit2</span>, h <span class="op">=</span> <span class="fl">48</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fc</span>, n.history <span class="op">=</span> <span class="fl">336</span><span class="op">)</span></span></code></pre></div>
 <p><img src="dsarima_files/figure-html/forecast-1.png" class="r-plt" alt="" width="100%"></p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">fc</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 48 × 8</span></span></span>
 <span><span class="co">#&gt;    time                 step .mean    .se .lower_80 .upper_80 .lower_95</span></span>
@@ -388,7 +433,7 @@ scale the forecasts and the interval limits are transformed back.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: .upper_95 &lt;dbl&gt;</span></span></span></code></pre></div>
 <p>All plots are ggplot2 objects and all tables are tibbles, so they can
 be modified, combined and exported with the usual tools:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fc</span>, n.history <span class="op">=</span> <span class="fl">168</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Electricity demand in Victoria, next two days"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_dsarima.html">theme_dsarima</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span></code></pre></div>

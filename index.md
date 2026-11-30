@@ -266,6 +266,27 @@ true models, and one search took about 3 seconds per series on a single
 core. Details are in the article [Automatic
 modelling](https://novrisuhermi.github.io/dsarima/articles/auto-dsarima.html).
 
+## Tables for manuscripts
+
+`summary(fit, style = "latex")` (or `ds_latex(fit, file = "table.tex")`)
+writes the estimates and the diagnostic tests as booktabs tables, with
+the usual symbols (\phi_j, \theta_j, \Phi^{(s)}\_j, \Theta^{(s)}\_j),
+aligned decimals and a note on the sign convention:
+
+``` latex
+\begin{tabular}{lrrrrr}
+  \toprule
+  Parameter            & Lag & Estimate  & Std.\ error & $t$ value & $p$-value \\
+  \midrule
+  $\phi_{1}$           & 1   & $0.2674$  & $0.0421$    & $6.35$    & $<0.0001$ \\
+  $\theta_{1}$         & 1   & $-0.3187$ & $0.0413$    & $-7.72$   & $<0.0001$ \\
+  $\Phi^{(24)}_{1}$    & 24  & $0.1497$  & $0.0351$    & $4.26$    & $<0.0001$ \\
+  $\Theta^{(24)}_{1}$  & 24  & $0.7468$  & $0.0242$    & $30.81$   & $<0.0001$ \\
+  $\Theta^{(168)}_{1}$ & 168 & $0.7197$  & $0.0179$    & $40.26$   & $<0.0001$ \\
+  \bottomrule
+\end{tabular}
+```
+
 ## Complete diagnostic checking
 
 [`ds_check()`](https://novrisuhermi.github.io/dsarima/reference/ds_check.md)
@@ -309,7 +330,7 @@ ds_check(fit2)
 |----|----|
 | Identification | [`ds_identify()`](https://novrisuhermi.github.io/dsarima/reference/ds_identify.md) (summary of the working series and white noise check), [`ds_acf()`](https://novrisuhermi.github.io/dsarima/reference/ds_acf.md) (ACF/PACF with the seasonal lags marked), [`ds_acf_theory()`](https://novrisuhermi.github.io/dsarima/reference/ds_acf_theory.md) (theoretical ACF/PACF with the satellite lags), [`seasonal_strength()`](https://novrisuhermi.github.io/dsarima/reference/seasonal_strength.md) (MSTL strength of each cycle and suggested seasonal differences) |
 | Estimation | [`dsarima()`](https://novrisuhermi.github.io/dsarima/reference/dsarima.md): any number of seasonal periods, subset lags (`ar.lags`, `ma.lags`), regression with seasonal ARIMA errors (`xreg`), log and square-root transformations, conditioning with pre-sample zeros (`"zero"`) or as `arima(method = "CSS")` (`"css"`) |
-| Reports | [`print()`](https://rdrr.io/r/base/print.html), `summary(fit)` in R layout, `summary(fit, style = "classic")` as a classic Box–Jenkins report |
+| Reports | [`print()`](https://rdrr.io/r/base/print.html), `summary(fit)` in R layout, `summary(fit, style = "classic")` as a classic Box–Jenkins report, `summary(fit, style = "latex")` / [`ds_latex()`](https://novrisuhermi.github.io/dsarima/reference/ds_latex.md) as booktabs tables for manuscripts |
 | Graphics | [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html) (ggplot2) for fits (diagnostics or fitted values), forecasts, correlograms and the seasonal decomposition; [`theme_dsarima()`](https://novrisuhermi.github.io/dsarima/reference/theme_dsarima.md) |
 | Tidy output | [`tidy()`](https://generics.r-lib.org/reference/tidy.html), [`glance()`](https://generics.r-lib.org/reference/glance.html) and [`augment()`](https://generics.r-lib.org/reference/augment.html) for fits and [`tidy()`](https://generics.r-lib.org/reference/tidy.html) for forecasts, all returning tibbles |
 | Diagnostic checking | [`ds_check()`](https://novrisuhermi.github.io/dsarima/reference/ds_check.md) (t tests, Ljung–Box tests and normality tests with decisions), [`lb_table()`](https://novrisuhermi.github.io/dsarima/reference/lb_table.md), [`normality_test()`](https://novrisuhermi.github.io/dsarima/reference/normality_test.md) (Jarque–Bera, Shapiro–Wilk, Anderson–Darling), [`overfit()`](https://novrisuhermi.github.io/dsarima/reference/overfit.md), [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html) diagnostics |

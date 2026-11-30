@@ -92,9 +92,35 @@ models in a simulation study.
 ## Examples
 
 ``` r
-# \donttest{
-fit <- auto.dsarima(elec_vic, transform = "log")
+# a quick search over 64 models
+fit <- auto.dsarima(m4_h410, transform = "log", max.p = 1, max.q = 1)
 fit
+#> ARIMA(1,0,1)(0,0,0)[24](0,1,1)[168] on the log scale
+#> Series: m4_h410
+#> Method: conditional least squares (pre-sample values set to zero)
+#> 
+#> Coefficients:
+#>          ar1      ma1  sma168_1
+#>       0.7544  -0.2332   -0.5499
+#> s.e.  0.0370   0.0548    0.0330
+#> 
+#> sigma^2 = 0.032342,  conditional log likelihood = 236.54
+#> AIC = -465.08   AICc = -465.02   BIC = -446.38
+#> 792 residuals; 168 observations used for differencing and conditioning
+fit$differences
+#>  d D1 D2 
+#>  0  0  1 
+head(fit$selection[, c("model", "k", "SBC", "n.insig", "LB.p")])
+#>                                 model k       SBC n.insig       LB.p
+#> 1 ARIMA(1,0,1)(0,0,0)[24](0,1,1)[168] 3 -453.0515       0 0.08186189
+#> 2 ARIMA(1,0,1)(0,0,0)[24](1,1,1)[168] 4 -450.3346       0 0.06869588
+#> 3 ARIMA(1,0,1)(0,0,1)[24](0,1,1)[168] 4 -447.5307       1 0.07182815
+#> 4 ARIMA(1,0,1)(1,0,0)[24](0,1,1)[168] 4 -447.5292       1 0.07161650
+#> 5 ARIMA(1,0,1)(0,0,1)[24](1,1,1)[168] 5 -444.5189       2 0.05830834
+#> 6 ARIMA(1,0,1)(1,0,0)[24](1,1,1)[168] 5 -444.5157       2 0.05817778
+# \donttest{
+# hourly electricity demand (the default search covers 144 models)
+auto.dsarima(elec_vic, transform = "log", max.p = 1, max.q = 1)
 #> ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] on the log scale
 #> Series: elec_vic
 #> Method: conditional least squares (pre-sample values set to zero)
@@ -107,13 +133,5 @@ fit
 #> sigma^2 = 0.00010848,  conditional log likelihood = 5736.83
 #> AIC = -11461.66   AICc = -11461.62   BIC = -11428.61
 #> 1823 residuals; 193 observations used for differencing and conditioning
-head(fit$selection[, c("model", "k", "SBC", "n.insig", "LB.p")])
-#>                                 model k       SBC n.insig         LB.p
-#> 1 ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] 5 -11436.12       0 2.540457e-11
-#> 2 ARIMA(2,1,0)(1,1,1)[24](0,1,1)[168] 5 -11433.14       0 2.556622e-12
-#> 3 ARIMA(0,1,2)(1,1,1)[24](0,1,1)[168] 5 -11430.40       0 1.902922e-13
-#> 4 ARIMA(2,1,1)(1,1,1)[24](0,1,1)[168] 6 -11429.56       2 9.492318e-11
-#> 5 ARIMA(1,1,2)(1,1,1)[24](0,1,1)[168] 6 -11428.79       2 2.588374e-11
-#> 6 ARIMA(1,1,1)(1,1,1)[24](1,1,1)[168] 6 -11428.64       1 1.835221e-11
 # }
 ```

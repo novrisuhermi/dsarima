@@ -10,7 +10,7 @@ residuals and the estimated factors).
 
 ``` r
 # S3 method for class 'dsarima'
-summary(object, style = c("R", "classic"),
+summary(object, style = c("R", "classic", "latex"),
   lags = seq(6, 48, by = 6), ...)
 ```
 
@@ -22,7 +22,8 @@ summary(object, style = c("R", "classic"),
 
 - style:
 
-  `"R"` or `"classic"`.
+  `"R"`, `"classic"` or `"latex"` (LaTeX tables for a manuscript, see
+  [`ds_latex`](https://novrisuhermi.github.io/dsarima/reference/ds_latex.md)).
 
 - lags:
 
@@ -30,7 +31,9 @@ summary(object, style = c("R", "classic"),
 
 - ...:
 
-  unused.
+  further arguments to
+  [`ds_latex`](https://novrisuhermi.github.io/dsarima/reference/ds_latex.md)
+  for `style = "latex"`.
 
 ## Value
 
@@ -144,4 +147,46 @@ summary(fit, style = "classic")
 #>                Factor 2:  1 - 0.68482 B**(24)
 #>                Factor 3:  1 - 0.73615 B**(168)
 #> 
+summary(fit, style = "latex")
+#> % ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168], conditional least squares (dsarima); needs \usepackage{booktabs}
+#> \begin{table}[htbp]
+#>   \centering
+#>   \caption{ARIMA$(0,1,1)(0,1,1)_{24}(0,1,1)_{168}$ model for \texttt{log(elec\_vic)}: conditional least squares estimates.}
+#>   \label{tab:dsarima}
+#>   \begin{tabular}{lrrrrr}
+#>     \toprule
+#>     Parameter            & Lag & Estimate  & Std.\ error & $t$ value & $p$-value \\
+#>     \midrule
+#>     $\theta_{1}$         & 1   & $-0.5336$ & $0.0198$    & $-26.91$  & $<0.0001$ \\
+#>     $\Theta^{(24)}_{1}$  & 24  & $0.6848$  & $0.0175$    & $39.10$   & $<0.0001$ \\
+#>     $\Theta^{(168)}_{1}$ & 168 & $0.7362$  & $0.0173$    & $42.53$   & $<0.0001$ \\
+#>     \bottomrule
+#>   \end{tabular}
+#>   \par\smallskip
+#>   {\footnotesize $\hat\sigma_a^2 = 0.0001119344$, AIC $= -11408.47$, SBC $= -11391.95$, $m = 1823$ residuals; moving average factors written as $1 - \theta_1 B - \cdots$.\par}
+#> \end{table}
+#> 
+#> % Diagnostic tests of the residuals of ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168] (dsarima)
+#> \begin{table}[htbp]
+#>   \centering
+#>   \caption{ARIMA$(0,1,1)(0,1,1)_{24}(0,1,1)_{168}$ model for \texttt{log(elec\_vic)}: Ljung--Box tests of no autocorrelation up to each lag and normality tests of the residuals.}
+#>   \label{tab:dsarima-diag}
+#>   \begin{tabular}{lrrr}
+#>     \toprule
+#>     Test                    & Statistic  & df    & $p$-value \\
+#>     \midrule
+#>     \multicolumn{4}{l}{\emph{Ljung--Box}} \\
+#>     \quad lag 12            & $124.87$   & $9$   & $<0.0001$ \\
+#>     \quad lag 24            & $165.53$   & $21$  & $<0.0001$ \\
+#>     \quad lag 48            & $227.32$   & $45$  & $<0.0001$ \\
+#>     \quad lag 168           & $444.50$   & $165$ & $<0.0001$ \\
+#>     \quad lag 336           & $635.42$   & $333$ & $<0.0001$ \\
+#>     \multicolumn{4}{l}{\emph{Normality}} \\
+#>     \quad Jarque--Bera      & $274.3100$ & $2$   & $<0.0001$ \\
+#>     \quad Shapiro--Wilk     & $0.9805$   &       & $<0.0001$ \\
+#>     \quad Anderson--Darling & $7.2703$   &       & $<0.0001$ \\
+#>     \bottomrule
+#>   \end{tabular}
+#>   \par\smallskip{\footnotesize Skewness $-0.003$, kurtosis $4.900$.\par}
+#> \end{table}
 ```

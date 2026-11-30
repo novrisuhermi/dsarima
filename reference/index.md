@@ -2,13 +2,17 @@
 
 ## Estimation
 
-Conditional least squares in compiled code and its reports.
+Conditional least squares in compiled code and its reports, including
+LaTeX tables.
 
 - [`dsarima()`](https://novrisuhermi.github.io/dsarima/reference/dsarima.md)
   : Fit a double (or multiple) seasonal ARIMA model by conditional least
   squares
 - [`summary(`*`<dsarima>`*`)`](https://novrisuhermi.github.io/dsarima/reference/summary.dsarima.md)
   : Summarise a fitted double seasonal ARIMA model
+- [`ds_latex()`](https://novrisuhermi.github.io/dsarima/reference/ds_latex.md)
+  [`toLatex(`*`<dsarima>`*`)`](https://novrisuhermi.github.io/dsarima/reference/ds_latex.md)
+  : LaTeX tables of a fitted model
 - [`residuals(`*`<dsarima>`*`)`](https://novrisuhermi.github.io/dsarima/reference/residuals.dsarima.md)
   [`fitted(`*`<dsarima>`*`)`](https://novrisuhermi.github.io/dsarima/reference/residuals.dsarima.md)
   : Residuals and fitted values of a double seasonal ARIMA fit

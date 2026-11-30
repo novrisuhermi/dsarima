@@ -10,6 +10,10 @@
   lags and regression with seasonal ARIMA errors.
 - `summary(fit, style = "classic")`: a classic Box-Jenkins estimation
   report with t tests, Ljung-Box tests and normality tests.
+- `summary(fit, style = "latex")`,
+  [`ds_latex()`](https://novrisuhermi.github.io/dsarima/reference/ds_latex.md)
+  and [`toLatex()`](https://rdrr.io/r/utils/toLatex.html): booktabs
+  tables of the estimates and of the diagnostic tests for manuscripts.
 - [`ds_check()`](https://novrisuhermi.github.io/dsarima/reference/ds_check.md):
   complete diagnostic check (t tests of the coefficients, Ljung-Box
   tests at short and seasonal lags, Jarque-Bera, Shapiro-Wilk and
