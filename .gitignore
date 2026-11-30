@@ -1,0 +1,16 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+src/*.o
+src/*.so
+src/*.dll
+inst/doc
+vignettes/*.pdf
+vignettes/*.tex
+vignettes/*.log
+vignettes/*.aux
+vignettes/*.out
+vignettes/figure-*
+*.Rcheck/
+dsarima_*.tar.gz

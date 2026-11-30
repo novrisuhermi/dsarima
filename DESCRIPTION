@@ -1,0 +1,43 @@
+Package: dsarima
+Type: Package
+Title: Double Seasonal ARIMA Models by Conditional Least Squares
+Version: 0.1.0
+Authors@R: 
+    person("Novri", "Suhermi", email = "novri.suhermi@its.ac.id", role = c("aut", "cre", "cph"))
+Description: Box-Jenkins modelling of time series with two or more nested
+    seasonal cycles, such as hourly data with a daily and a weekly cycle,
+    with multiplicative seasonal ARIMA models (Taylor, 2003)
+    <doi:10.1057/palgrave.jors.2601589>. Parameters are estimated by
+    conditional least squares: the residual recursion and its exact Jacobian
+    are computed in compiled code over the non-zero lags only and minimised
+    by the Levenberg-Marquardt algorithm, so that models with seasonal periods
+    of several hundred observations are fitted in milliseconds. Results can be
+    printed as a classic Box-Jenkins report with t tests, AIC and SBC,
+    correlations of the estimates and residual autocorrelation checks. The
+    package also provides
+    identification tools (sample and theoretical autocorrelations at the
+    seasonal and satellite lags, seasonal strength from a multiple seasonal
+    decomposition), exhaustive order selection, overfitting checks, Ljung-Box
+    tables, regression with seasonal ARIMA errors, subset models, forecasting
+    with prediction intervals, simulation and example data sets with daily
+    and weekly seasonality.
+License: GPL-3
+URL: https://github.com/novrisuhermi/dsarima
+BugReports: https://github.com/novrisuhermi/dsarima/issues
+Depends: 
+    R (>= 4.0.0)
+Imports: 
+    generics,
+    graphics,
+    Rcpp (>= 1.0.10),
+    stats,
+    utils
+LinkingTo: 
+    Rcpp
+Suggests: 
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Encoding: UTF-8
+LazyData: true
+LazyDataCompression: xz
+RoxygenNote: 7.3.1

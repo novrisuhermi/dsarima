@@ -1,0 +1,246 @@
+%\VignetteIndexEntry{Double seasonal ARIMA models with dsarima}
+%\VignetteEngine{utils::Sweave}
+%\VignetteEncoding{UTF-8}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{natbib}
+\usepackage{Sweave}
+\SweaveOpts{keep.source=TRUE}
+\fvset{fontsize=\footnotesize}
+\DefineVerbatimEnvironment{Sinput}{Verbatim}{fontsize=\footnotesize}
+\DefineVerbatimEnvironment{Soutput}{Verbatim}{fontsize=\scriptsize}
+\newcommand{\pkg}[1]{\textbf{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Double seasonal ARIMA models with \pkg{dsarima}}
+\author{Novri Suhermi\\Department of Statistics, Institut Teknologi Sepuluh Nopember}
+\date{Version 0.1.0}
+
+\begin{document}
+\maketitle
+
+<<setup, echo=FALSE>>=
+options(width = 96, digits = 4)
+library(dsarima)
+@
+
+\section{Introduction}
+
+Series observed every hour or every half hour, such as electricity demand,
+call arrivals or pedestrian counts, repeat a daily cycle inside a weekly one.
+With $s_1$ observations per day and $s_2 = r s_1$ per week, the double seasonal
+ARIMA model of \citet{taylor2003} multiplies one seasonal factor for each
+period:
+\begin{equation}
+\phi_p(B)\,\Phi_{P_1}(B^{s_1})\,\Omega_{P_2}(B^{s_2})\,(1-B)^{d}(1-B^{s_1})^{D_1}(1-B^{s_2})^{D_2}\,Y_t
+ = \theta_q(B)\,\Theta_{Q_1}(B^{s_1})\,\Psi_{Q_2}(B^{s_2})\,a_t .
+\label{eq:model}
+\end{equation}
+The standard R functions \code{arima()}, \code{forecast::Arima()} and
+\code{fable::ARIMA()} accept one seasonal period only, and their exact
+likelihood needs a state vector of dimension about $p + P_1 s_1 + P_2 s_2$
+(194 for hourly data), which makes it impractical. Applied studies of
+(\ref{eq:model}) therefore usually estimate it by conditional least squares
+(CLS).
+
+\pkg{dsarima} implements CLS for any number of seasonal periods. The
+residual recursion of (\ref{eq:model}) and its exact Jacobian are evaluated in
+C++ over the non-zero lags of the expanded polynomials only, and the sum of
+squares is minimised by the Levenberg--Marquardt algorithm. A double seasonal
+model for twelve weeks of hourly data is fitted in a few milliseconds, which
+makes exhaustive order selection practical. Results can be printed as a
+classic Box--Jenkins report, and the conditioning convention of R's
+\code{arima(method = "CSS")} is available as well.
+
+\section{The model and its satellite lags}
+
+Multiplying the factors in (\ref{eq:model}) creates terms at lags that are
+sums of the seasonal lags. The double seasonal airline model
+\[
+(1-B)(1-B^{24})(1-B^{168})\,Y_t = (1+\theta B)(1+\Theta B^{24})(1+\Psi B^{168})\,a_t
+\]
+has moving average terms at lags 1, 24, 25, 168, 169, 192 and 193, and the
+autocorrelation function of the differenced series is non-zero at these lags
+and at their differences, for example 143--145 (Figure~\ref{fig:theory}).
+
+\begin{figure}[ht]
+\centering
+<<theory, fig=TRUE, width=9, height=3.6, echo=TRUE>>=
+r <- ds_acf_theory(period = c(24, 168), ma = -0.4, sma = list(-0.6, -0.5), lag.max = 200)
+round(r[c(1, 23, 24, 25, 143, 144, 145, 168, 192, 193)], 3)
+@
+\caption{Theoretical ACF of $(1-0.4B)(1-0.6B^{24})(1-0.5B^{168})a_t$; dotted lines
+mark multiples of 24 and 168.}
+\label{fig:theory}
+\end{figure}
+
+\section{Identification}
+
+The data set \code{elec\_vic} holds twelve weeks of hourly electricity demand
+in Victoria. The strength of each seasonal cycle, estimated from a multiple
+seasonal STL decomposition, suggests a seasonal difference at both periods:
+
+<<strength>>=
+seasonal_strength(elec_vic, transform = "log")
+@
+
+\code{ds\_identify()} summarises the working series, here the differenced
+logarithms, and checks it for white noise:
+
+<<identify>>=
+ds_identify(log(elec_vic), d = 1, D = c(1, 1), plot = FALSE)
+@
+
+\begin{figure}[ht]
+\centering
+<<acfplot, fig=TRUE, width=9, height=5.2>>=
+w <- diff(diff(diff(log(elec_vic)), lag = 24), lag = 168)
+ds_acf(w, lag.max = 400, period = c(24, 168))
+@
+\caption{Sample ACF and PACF of $(1-B)(1-B^{24})(1-B^{168})\log Y_t$.}
+\label{fig:acf}
+\end{figure}
+
+The ACF in Figure~\ref{fig:acf} has spikes at 1, 24 and 168 with their
+satellites, the signature of the airline model.
+
+\section{Estimation}
+
+<<fit>>=
+fit <- dsarima(elec_vic, order = c(0, 1, 1), seasonal = list(c(0, 1, 1), c(0, 1, 1)),
+               period = c(24, 168), transform = "log")
+fit
+@
+
+The same model as a classic report, where the moving average coefficients
+follow the Box--Jenkins sign convention $1 - \theta_1 B$:
+
+<<classic>>=
+summary(fit, style = "classic")
+@
+
+\section{Diagnostic checking}
+
+The Ljung--Box tests reject white noise, also at the seasonal lags:
+
+<<lb>>=
+lb_table(fit, lags = c(24, 48, 168, 336))[, 1:4]
+@
+
+Adding one term to each factor shows which ones are missing: the extra
+non-seasonal and daily terms are significant and lower SBC, the weekly ones
+are not.
+
+<<overfit>>=
+overfit(fit)[, c("added", "estimate", "t.value", "p.value", "dSBC")]
+@
+
+\section{Order selection}
+
+Because a fit takes milliseconds, every combination of $p, q \le 2$ and
+$P_1, Q_1, P_2, Q_2 \le 1$ (144 models) can be compared:
+
+<<grid>>=
+system.time(g <- ds_grid(elec_vic, d = 1, D = c(1, 1), transform = "log"))
+head(g[, c("model", "k", "SBC", "n.insig", "LB.p")])
+@
+
+\code{auto\_dsarima()} also chooses the differences, from the seasonal strength
+and the Phillips--Perron test.
+
+<<best>>=
+fit2 <- dsarima(elec_vic, order = c(1, 1, 1), seasonal = list(c(1, 1, 1), c(0, 1, 1)),
+                transform = "log")
+summary(fit2)
+@
+
+\section{Forecasting}
+
+Forecasts follow from the difference equation, and their standard errors from
+the $\psi$-weights of the full model,
+$\mathrm{SE}_h = \hat\sigma_a\sqrt{\sum_{j<h}\psi_j^2}$; for the log scale the
+forecasts and limits are transformed back.
+
+\begin{figure}[ht]
+\centering
+<<fc, fig=TRUE, width=9, height=3.8>>=
+fc <- forecast(fit2, h = 168)
+plot(fc, n.history = 336)
+@
+\caption{Forecasts for the week after the sample with 80\% and 95\% intervals.}
+\end{figure}
+
+<<fcprint>>=
+print(fc, n = 6)
+@
+
+\section{Further features}
+
+Regression with seasonal ARIMA errors uses \code{xreg} (the regressors are
+differenced like the series), subset models use \code{ar.lags} and
+\code{ma.lags}, and any number of seasonal periods
+can be given in \code{period}.
+
+<<subset>>=
+dsarima(log(elec_vic), order = c(0, 1, 0), seasonal = list(c(0, 1, 1), c(0, 1, 1)),
+        ar.lags = c(1, 2, 24))
+@
+
+\section{Conventions}
+
+\begin{itemize}
+\item \code{conditioning = "zero"} (default) computes residuals from the first
+  differenced observation with pre-sample values set to zero;
+  \code{conditioning = "css"} conditions on the first $p + \sum_k P_k s_k$
+  differenced observations, as \code{arima(method = "CSS")}. Both give the same
+  estimates for pure moving average models.
+\item Standard errors are $s^2 (J'J)^{-1}$ with $s^2 = \mathrm{SSE}/(m-k)$ and
+  the Jacobian $J$ of the residuals; t statistics use $m - k$ degrees of
+  freedom.
+\item The criteria of the classic report are $\mathrm{AIC} = m[\ln(2\pi\,\mathrm{SSE}/m) + 1] + 2k$
+  and $\mathrm{SBC} = m[\ln(2\pi\,\mathrm{SSE}/m) + 1] + k\ln m$; \code{AIC()}
+  and \code{BIC()} in R count the variance as an additional parameter. Compare
+  models only with the same differencing and conditioning.
+\end{itemize}
+
+\section{Validation}
+
+For one seasonal period, \code{conditioning = "css"} reproduces
+\code{arima(method = "CSS")}:
+
+<<val1>>=
+y <- log(AirPassengers)
+rbind(dsarima = coef(dsarima(y, order = c(0, 1, 1), seasonal = c(0, 1, 1), period = 12,
+                             conditioning = "css")),
+      arima = coef(arima(y, order = c(0, 1, 1), seasonal = list(order = c(0, 1, 1), period = 12),
+                         method = "CSS")))
+@
+
+The simulated series in \code{dssim} come from known models:
+
+<<val2>>=
+orders <- list(ar = list(c(1, 0, 0), list(c(1, 0, 0), c(1, 0, 0))),
+               ma = list(c(0, 0, 1), list(c(0, 0, 1), c(0, 0, 1))),
+               airline = list(c(0, 1, 1), list(c(0, 1, 1), c(0, 1, 1))))
+for (nm in names(orders)) {
+  f <- dsarima(dssim[[nm]], order = orders[[nm]][[1]], seasonal = orders[[nm]][[2]])
+  print(round(rbind(estimate = coef(f), true = attr(dssim[[nm]], "true")[names(coef(f))]), 3))
+}
+@
+
+\begin{thebibliography}{9}
+\bibitem[Box et al.(2015)]{box2015} Box, G.~E.~P., Jenkins, G.~M., Reinsel, G.~C. and Ljung, G.~M. (2015).
+  \emph{Time Series Analysis: Forecasting and Control}, 5th edition. Wiley.
+\bibitem[Bandara et al.(2025)]{bandara2025} Bandara, K., Hyndman, R.~J. and Bergmeir, C. (2025). MSTL: a
+  seasonal-trend decomposition algorithm for time series with multiple seasonal patterns.
+  \emph{International Journal of Operational Research}, 52(1), 79--98.
+\bibitem[Mohamed et al.(2010)]{mohamed2010} Mohamed, N., Ahmad, M.~H., Ismail, Z. and Suhartono (2010).
+  Double seasonal ARIMA model for forecasting load demand. \emph{MATEMATIKA}, 26(2), 217--231.
+\bibitem[Taylor(2003)]{taylor2003} Taylor, J.~W. (2003). Short-term electricity demand forecasting using
+  double seasonal exponential smoothing. \emph{Journal of the Operational Research Society}, 54(8), 799--805.
+\end{thebibliography}
+
+\end{document}

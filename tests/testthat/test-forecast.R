@@ -1,0 +1,30 @@
+test_that("forecast standard errors equal those of predict.Arima for one seasonal period", {
+  y <- log(AirPassengers)
+  a <- dsarima(y, order = c(0, 1, 1), seasonal = c(0, 1, 1), period = 12, conditioning = "css")
+  b <- stats::arima(y, order = c(0, 1, 1), seasonal = list(order = c(0, 1, 1), period = 12), method = "CSS")
+  pa <- predict(a, n.ahead = 24)
+  pb <- predict(b, n.ahead = 24)
+  expect_equal(as.numeric(pa$se) / sqrt(a$sigma2), as.numeric(pb$se) / sqrt(b$sigma2), tolerance = 1e-5)
+  expect_lt(max(abs(pa$pred - pb$pred)), 1e-2)
+  expect_equal(stats::tsp(pa$pred), stats::tsp(pb$pred))
+})
+
+test_that("forecasts are transformed back with intervals", {
+  fit <- dsarima(log(elec_vic), order = c(0, 1, 1), seasonal = list(c(0, 1, 1), c(0, 1, 1)))
+  fl <- dsarima(elec_vic, order = c(0, 1, 1), seasonal = list(c(0, 1, 1), c(0, 1, 1)), transform = "log")
+  expect_equal(coef(fit), coef(fl))
+  fc <- forecast(fl, h = 48)
+  expect_s3_class(fc, "dsforecast")
+  expect_length(fc$mean, 48)
+  expect_true(all(fc$lower[, "95%"] < fc$mean & fc$mean < fc$upper[, "95%"]))
+  expect_equal(as.numeric(fc$mean), exp(as.numeric(predict(fit, 48)$pred)))
+})
+
+test_that("regressors are needed for forecasting a regression model", {
+  set.seed(1)
+  x <- rnorm(length(dssim$mixed))
+  fm <- dsarima(dssim$mixed + x, order = c(1, 0, 0), seasonal = list(c(0, 0, 1), c(1, 0, 0)), xreg = cbind(x = x))
+  expect_error(predict(fm, n.ahead = 5), "newxreg")
+  p <- predict(fm, n.ahead = 5, newxreg = cbind(x = rep(0, 5)))
+  expect_length(p$pred, 5)
+})
