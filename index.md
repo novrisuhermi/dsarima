@@ -1,0 +1,306 @@
+# dsarima ![](https://img.shields.io/badge/R-package-276DC3)
+
+[![R-CMD-check](https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/novrisuhermi/dsarima/actions/workflows/pkgdown.yaml/badge.svg)](https://novrisuhermi.github.io/dsarima/)
+[![License:
+GPL-3](https://img.shields.io/badge/license-GPL--3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+
+**Documentation:** <https://novrisuhermi.github.io/dsarima/>
+
+**dsarima** fits double (and multiple) seasonal ARIMA models, the
+classical Box–Jenkins model for series with a daily cycle inside a
+weekly one, such as hourly electricity demand, call arrivals or
+pedestrian counts:
+
+\phi_p(B)\\\Phi\_{P_1}(B^{s_1})\\\Omega\_{P_2}(B^{s_2})\\(1-B)^{d}(1-B^{s_1})^{D_1}(1-B^{s_2})^{D_2}\\Y_t
+= \theta_q(B)\\\Theta\_{Q_1}(B^{s_1})\\\Psi\_{Q_2}(B^{s_2})\\a_t
+
+[`stats::arima()`](https://rdrr.io/r/stats/arima.html),
+`forecast::Arima()` and `fable::ARIMA()` accept one seasonal period
+only, and their exact likelihood needs a state vector of about p + P_1
+s_1 + P_2 s_2 elements (194 for hourly data). **dsarima** estimates the
+model by **conditional least squares** instead: the residual recursion
+and its **exact Jacobian are computed in C++ (Rcpp) over the non-zero
+lags only**, and the sum of squares is minimised by the
+Levenberg–Marquardt algorithm. A double seasonal model for twelve weeks
+of hourly data is fitted in a few milliseconds, so a complete
+Box–Jenkins workflow — identification, estimation, diagnostic checking,
+order selection and forecasting — runs interactively.
+
+## Installation
+
+``` r
+
+# install.packages("remotes")
+remotes::install_github("novrisuhermi/dsarima", build_vignettes = TRUE)
+```
+
+## Quick start
+
+``` r
+
+library(dsarima)
+
+# twelve weeks of hourly electricity demand in Victoria, periods 24 and 168
+seasonal_strength(elec_vic, transform = "log")
+```
+
+      period  strength D
+    1     24 0.9675969 1
+    2    168 0.9111854 1
+
+``` r
+
+fit <- dsarima(elec_vic, order = c(0, 1, 1),
+               seasonal = list(c(0, 1, 1), c(0, 1, 1)),
+               period = c(24, 168), transform = "log")
+fit
+```
+
+    ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168] on the log scale
+    Series: elec_vic
+    Method: conditional least squares (pre-sample values set to zero)
+
+    Coefficients:
+             ma1  sma24_1  sma168_1
+          0.5336  -0.6848   -0.7362
+    s.e.  0.0198   0.0175    0.0173
+
+    sigma^2 = 0.00011193,  conditional log likelihood = 5707.24
+    AIC = -11406.47   AICc = -11406.45   BIC = -11384.44
+    1823 residuals; 193 observations used for differencing and conditioning
+
+The same fit as a classic Box–Jenkins estimation report, with t tests,
+AIC and SBC, the correlations of the estimates, the autocorrelation
+check of the residuals and the estimated factors (moving average
+coefficients follow the Box–Jenkins sign convention 1 - \theta B):
+
+``` r
+
+summary(fit, style = "classic")
+```
+
+                         Conditional Least Squares Estimation
+
+                                 Standard              Approx
+    Parameter       Estimate        Error   t Value  Pr > |t|    Lag
+    MA1,1           -0.53362      0.01983    -26.91    <.0001      1
+    MA2,1            0.68482      0.01751     39.10    <.0001     24
+    MA3,1            0.73615      0.01731     42.53    <.0001    168
+
+                                Variance Estimate           0.000111934
+                                Std Error Estimate            0.0105799
+                                AIC                           -11408.47
+                                SBC                           -11391.95
+                                Number of Residuals                1823
+                                * AIC and SBC from the conditional likelihood.
+
+                         Correlations of Parameter Estimates
+
+    Parameter    MA1,1    MA2,1    MA3,1
+    MA1,1        1.000   -0.021   -0.002
+    MA2,1       -0.021    1.000   -0.156
+    MA3,1       -0.002   -0.156    1.000
+
+                          Autocorrelation Check of Residuals
+
+        To       Chi-            Pr >
+       Lag     Square    DF     ChiSq   --------------------Autocorrelations--------------------
+         6      77.12     3    <.0001     0.069   0.127  -0.022  -0.048  -0.069  -0.117
+        12     124.87     9    <.0001    -0.117  -0.088  -0.045  -0.051   0.008   0.002
+        18     139.80    15    <.0001    -0.037  -0.020  -0.040  -0.043  -0.051   0.016
+        24     165.53    21    <.0001     0.007  -0.002   0.055   0.008   0.054   0.089
+        30     174.21    27    <.0001     0.026  -0.010  -0.038  -0.029  -0.039  -0.012
+        36     185.09    33    <.0001    -0.054  -0.025   0.044   0.010   0.009   0.015
+        42     197.49    39    <.0001     0.035   0.058  -0.018   0.031  -0.010   0.026
+        48     227.32    45    <.0001    -0.024  -0.059   0.010  -0.044  -0.064  -0.075
+
+                             Model for variable elec_vic
+
+                                Period(s) of Differencing       1,24,168
+                                No mean term in this model.
+                                Variable transformed by log().
+
+                                Moving Average Factors
+
+                Factor 1:  1 + 0.53362 B**(1)
+                Factor 2:  1 - 0.68482 B**(24)
+                Factor 3:  1 - 0.73615 B**(168)
+
+Diagnostic checking and order selection:
+
+``` r
+
+overfit(fit)        # one extra term in each of the six factors
+```
+
+                  added  estimate t.value   p.value    dSBC
+                AR: ar1  0.279672  6.8126 1.298e-11 -30.054
+                MA: ma2  0.132686  5.6808 1.558e-08 -24.214
+       SAR(24): sar24_1  0.164661  4.7835 1.862e-06 -19.663
+       SMA(24): sma24_2 -0.124112 -5.2557 1.648e-07 -22.056
+     SAR(168): sar168_1 -0.006635 -0.1954 8.451e-01   7.470
+     SMA(168): sma168_2  0.004714  0.1886 8.505e-01   7.471
+
+``` r
+
+g <- ds_grid(elec_vic, d = 1, D = c(1, 1), transform = "log")   # 144 models
+head(g[, c("model", "k", "SBC", "n.insig", "LB.p")], 5)
+```
+
+                                   model k       SBC n.insig         LB.p
+     ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] 5 -11436.12       0 2.540457e-11
+     ARIMA(2,1,0)(1,1,1)[24](0,1,1)[168] 5 -11433.14       0 2.556622e-12
+     ARIMA(0,1,2)(1,1,1)[24](0,1,1)[168] 5 -11430.40       0 1.902922e-13
+     ARIMA(2,1,1)(1,1,1)[24](0,1,1)[168] 6 -11429.56       2 9.492318e-11
+     ARIMA(1,1,2)(1,1,1)[24](0,1,1)[168] 6 -11428.79       2 2.588374e-11
+
+Forecasts are transformed back to the original scale, with intervals
+from the ψ-weights of the full model. All plots are ggplot2 objects with
+a time axis in dates, and all tables are tibbles, so results can be
+modified, combined and exported with the usual tidyverse tools:
+
+``` r
+
+library(ggplot2)
+fit2 <- dsarima(elec_vic, order = c(1, 1, 1),
+                seasonal = list(c(1, 1, 1), c(0, 1, 1)), transform = "log")
+fc <- forecast(fit2, h = 48)
+autoplot(fc, n.history = 336)
+```
+
+![Forecasts for the next two
+days](reference/figures/README-forecast.png)
+
+Forecasts for the next two days
+
+``` r
+
+autoplot(fit2)    # residual diagnostics
+```
+
+![Residual diagnostics](reference/figures/README-diagnostics.png)
+
+Residual diagnostics
+
+``` r
+
+tidy(fit2)
+```
+
+    # A tibble: 5 x 5
+      term     estimate std.error statistic   p.value
+      <chr>       <dbl>     <dbl>     <dbl>     <dbl>
+    1 ar1         0.267    0.0421      6.35 2.65e- 10
+    2 ma1         0.319    0.0413      7.72 1.85e- 14
+    3 sar24_1     0.150    0.0351      4.26 2.12e-  5
+    4 sma24_1    -0.747    0.0242    -30.8  4.92e-168
+    5 sma168_1   -0.720    0.0179    -40.3  5.94e-254
+
+``` r
+
+glance(fit2)[, c("model", "sigma2", "AIC", "BIC", "SBC", "nobs")]
+```
+
+    # A tibble: 1 x 6
+      model                                 sigma2     AIC     BIC     SBC  nobs
+      <chr>                                  <dbl>   <dbl>   <dbl>   <dbl> <int>
+    1 ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] 0.000108 -11462. -11429. -11436.  1823
+
+``` r
+
+head(tidy(fc), 4)
+```
+
+    # A tibble: 4 x 8
+      time                 step .mean    .se .lower_80 .upper_80 .lower_95 .upper_95
+      <dttm>              <int> <dbl>  <dbl>     <dbl>     <dbl>     <dbl>     <dbl>
+    1 2014-09-08 00:00:00     1 4112. 0.0104     4058.     4167.     4029.     4197.
+    2 2014-09-08 01:00:00     2 3801. 0.0195     3707.     3897.     3658.     3949.
+    3 2014-09-08 02:00:00     3 3532. 0.0267     3413.     3655.     3352.     3721.
+    4 2014-09-08 03:00:00     4 3413. 0.0325     3274.     3558.     3202.     3637.
+
+## Features
+
+| Step | Functions |
+|----|----|
+| Identification | [`ds_identify()`](https://novrisuhermi.github.io/dsarima/reference/ds_identify.md) (summary of the working series and white noise check), [`ds_acf()`](https://novrisuhermi.github.io/dsarima/reference/ds_acf.md) (ACF/PACF with the seasonal lags marked), [`ds_acf_theory()`](https://novrisuhermi.github.io/dsarima/reference/ds_acf_theory.md) (theoretical ACF/PACF with the satellite lags), [`seasonal_strength()`](https://novrisuhermi.github.io/dsarima/reference/seasonal_strength.md) (MSTL strength of each cycle and suggested seasonal differences) |
+| Estimation | [`dsarima()`](https://novrisuhermi.github.io/dsarima/reference/dsarima.md): any number of seasonal periods, subset lags (`ar.lags`, `ma.lags`), regression with seasonal ARIMA errors (`xreg`), log and square-root transformations, conditioning with pre-sample zeros (`"zero"`) or as `arima(method = "CSS")` (`"css"`) |
+| Reports | [`print()`](https://rdrr.io/r/base/print.html), `summary(fit)` in R layout, `summary(fit, style = "classic")` as a classic Box–Jenkins report |
+| Graphics | [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html) (ggplot2) for fits (diagnostics or fitted values), forecasts, correlograms and the seasonal decomposition; [`theme_dsarima()`](https://novrisuhermi.github.io/dsarima/reference/theme_dsarima.md) |
+| Tidy output | [`tidy()`](https://generics.r-lib.org/reference/tidy.html), [`glance()`](https://generics.r-lib.org/reference/glance.html) and [`augment()`](https://generics.r-lib.org/reference/augment.html) for fits and [`tidy()`](https://generics.r-lib.org/reference/tidy.html) for forecasts, all returning tibbles |
+| Diagnostic checking | [`lb_table()`](https://novrisuhermi.github.io/dsarima/reference/lb_table.md) (Ljung–Box at chosen lags, including the seasonal lags), [`overfit()`](https://novrisuhermi.github.io/dsarima/reference/overfit.md), [`plot()`](https://rdrr.io/r/graphics/plot.default.html) (residual diagnostics) |
+| Order selection | [`ds_grid()`](https://novrisuhermi.github.io/dsarima/reference/ds_grid.md) (all combinations, comparable criteria), [`auto_dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md) (differences from seasonal strength and the Phillips–Perron test, orders by SBC/AIC/AICc) |
+| Forecasting | [`predict()`](https://rdrr.io/r/stats/predict.html), [`forecast()`](https://generics.r-lib.org/reference/forecast.html) with prediction intervals |
+| Simulation | [`dsarima_sim()`](https://novrisuhermi.github.io/dsarima/reference/dsarima_sim.md), [`simulate()`](https://rdrr.io/r/stats/simulate.html) |
+
+## Why dsarima
+
+|  | one fit, hourly data (n = 2016) | two or more seasonal ARIMA factors | coefficient tests | identification tools for both periods | exhaustive order search |
+|----|----|----|----|----|----|
+| [`stats::arima`](https://rdrr.io/r/stats/arima.html), `forecast::Arima`, `fable::ARIMA` | runs out of memory for periods above about 200 | no | standard errors | no | one seasonal period only |
+| `smooth::msarima` | about 0.25 s | yes (state space, backcasting) | confidence intervals only | no | `auto.msarima()` |
+| `sarima::sarima` | did not finish in 285 s | yes (exact likelihood) | z tests | no | no |
+| `forecast::tbats`, `dshw`, `mstl` | fast | not ARIMA | – | no | – |
+| **`dsarima`** | **about 0.01 s** | **yes (conditional least squares, exact Jacobian in C++)** | **t tests, classic report** | **yes** | **144 models in about 4 s** |
+
+Timings on a single-core virtual machine for the double seasonal airline
+model of `log(elec_vic)`; your machine will be faster.
+
+## Data sets
+
+| Data | Description | Periods |
+|----|----|----|
+| `elec_taylor` | Half-hourly electricity demand, England and Wales, 2000 (Taylor, 2003) | 48, 336 |
+| `elec_vic` | Hourly electricity demand, Victoria, Australia, 2014 | 24, 168 |
+| `calls_bank` | Half-hourly call arrivals at a bank call centre, weekdays, 2003 | 28, 140 |
+| `ped_bourke`, `ped_southern_cross` | Hourly pedestrian counts, Melbourne, 2015 | 24, 168 |
+| `m4_h410` | Hourly series H410 of the M4 competition | 24, 168 |
+| `dssim` | Six simulated series from known double seasonal models | 24, 168 |
+
+Every series carries its seasonal periods as attribute `periods`, so
+`period` can be omitted, and the real series carry their time stamps
+(attribute `time`) and units, which the plots use. The scripts that
+create the data are in `data-raw/`.
+
+## Validation
+
+- For one seasonal period, `conditioning = "css"` reproduces
+  `stats::arima(method = "CSS")` estimates and forecast standard errors.
+- The analytic Jacobian is checked against numerical derivatives, and
+  the simulated series in `dssim` are recovered.
+- The test suite runs in `R CMD check` on Linux, macOS and Windows
+  through GitHub Actions.
+
+## Roadmap
+
+- Unconditional least squares and exact maximum likelihood through
+  sparse recursions.
+- Outlier detection (additive, level shift, temporary change) for double
+  seasonal models.
+- Calendar variation regressors for moving holidays such as Idul Fitri
+  and Idul Adha.
+
+## References
+
+- Box, G. E. P., Jenkins, G. M., Reinsel, G. C. and Ljung, G. M. (2015).
+  *Time Series Analysis: Forecasting and Control*, 5th ed. Wiley.
+- Taylor, J. W. (2003). Short-term electricity demand forecasting using
+  double seasonal exponential smoothing. *Journal of the Operational
+  Research Society*, 54(8), 799–805.
+  <https://doi.org/10.1057/palgrave.jors.2601589>
+- Bandara, K., Hyndman, R. J. and Bergmeir, C. (2025). MSTL: a
+  seasonal-trend decomposition algorithm for time series with multiple
+  seasonal patterns. *International Journal of Operational Research*,
+  52(1), 79–98.
+
+## Citation
+
+``` r
+
+citation("dsarima")
+```
+
+## License
+
+GPL-3 © Novri Suhermi
