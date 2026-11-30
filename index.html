@@ -17,8 +17,8 @@
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
 <meta property="og:title" content="dsarima: Double Seasonal ARIMA Models by Conditional Least Squares">
-<meta name="description" content="Box-Jenkins modelling (Box, Jenkins, Reinsel and Ljung (2015, ISBN:978-1-118-67502-1)) of time series with two or more nested seasonal cycles, such as hourly data with a daily and a weekly cycle, with multiplicative seasonal ARIMA models (Taylor, 2003) &lt;doi:10.1057/palgrave.jors.2601589&gt;. Parameters are estimated by conditional least squares: the residual recursion and its exact Jacobian are computed in compiled code over the non-zero lags only and minimised by the Levenberg-Marquardt algorithm, so that models with seasonal periods of several hundred observations are fitted in milliseconds. Results can be printed as a classic Box-Jenkins report with t tests, AIC and SBC, correlations of the estimates, Ljung-Box and normality tests, or as LaTeX tables for manuscripts. The package also provides identification tools (sample and theoretical autocorrelations at the seasonal and satellite lags, seasonal strength from a multiple seasonal decomposition), automatic modelling with an exhaustive order search, overfitting checks, regression with seasonal ARIMA errors, subset models, forecasting with prediction intervals, simulation, ggplot2 graphics, tidy summaries and example data sets with daily and weekly seasonality.">
-<meta property="og:description" content="Box-Jenkins modelling (Box, Jenkins, Reinsel and Ljung (2015, ISBN:978-1-118-67502-1)) of time series with two or more nested seasonal cycles, such as hourly data with a daily and a weekly cycle, with multiplicative seasonal ARIMA models (Taylor, 2003) &lt;doi:10.1057/palgrave.jors.2601589&gt;. Parameters are estimated by conditional least squares: the residual recursion and its exact Jacobian are computed in compiled code over the non-zero lags only and minimised by the Levenberg-Marquardt algorithm, so that models with seasonal periods of several hundred observations are fitted in milliseconds. Results can be printed as a classic Box-Jenkins report with t tests, AIC and SBC, correlations of the estimates, Ljung-Box and normality tests, or as LaTeX tables for manuscripts. The package also provides identification tools (sample and theoretical autocorrelations at the seasonal and satellite lags, seasonal strength from a multiple seasonal decomposition), automatic modelling with an exhaustive order search, overfitting checks, regression with seasonal ARIMA errors, subset models, forecasting with prediction intervals, simulation, ggplot2 graphics, tidy summaries and example data sets with daily and weekly seasonality.">
+<meta name="description" content="Box-Jenkins modelling (Box, Jenkins, Reinsel and Ljung (2015, ISBN:978-1-118-67502-1)) of time series with two or more nested seasonal cycles, such as hourly data with a daily and a weekly cycle, with multiplicative seasonal ARIMA models (Taylor, 2003) &lt;doi:10.1057/palgrave.jors.2601589&gt;. Parameters are estimated by conditional least squares: the residual recursion and its exact Jacobian are computed in compiled code over the non-zero lags only and minimised by the Levenberg-Marquardt algorithm, so that models with seasonal periods of several hundred observations are fitted in milliseconds. Results can be printed as a classic Box-Jenkins report with t tests, AIC and SBC, correlations of the estimates, Ljung-Box and normality tests and the fitted model written out as one explicit equation, or as a LaTeX equation and tables for manuscripts. The package also provides identification tools (sample and theoretical autocorrelations at the seasonal and satellite lags, seasonal strength from a multiple seasonal decomposition), automatic modelling with an exhaustive order search, overfitting checks, regression with seasonal ARIMA errors, subset models, forecasting with prediction intervals, simulation, ggplot2 graphics, tidy summaries and example data sets with daily and weekly seasonality.">
+<meta property="og:description" content="Box-Jenkins modelling (Box, Jenkins, Reinsel and Ljung (2015, ISBN:978-1-118-67502-1)) of time series with two or more nested seasonal cycles, such as hourly data with a daily and a weekly cycle, with multiplicative seasonal ARIMA models (Taylor, 2003) &lt;doi:10.1057/palgrave.jors.2601589&gt;. Parameters are estimated by conditional least squares: the residual recursion and its exact Jacobian are computed in compiled code over the non-zero lags only and minimised by the Levenberg-Marquardt algorithm, so that models with seasonal periods of several hundred observations are fitted in milliseconds. Results can be printed as a classic Box-Jenkins report with t tests, AIC and SBC, correlations of the estimates, Ljung-Box and normality tests and the fitted model written out as one explicit equation, or as a LaTeX equation and tables for manuscripts. The package also provides identification tools (sample and theoretical autocorrelations at the seasonal and satellite lags, seasonal strength from a multiple seasonal decomposition), automatic modelling with an exhaustive order search, overfitting checks, regression with seasonal ARIMA errors, subset models, forecasting with prediction intervals, simulation, ggplot2 graphics, tidy summaries and example data sets with daily and weekly seasonality.">
 <meta property="og:image" content="https://novrisuhermi.github.io/dsarima/logo.svg">
 </head>
 <body>
@@ -120,67 +120,88 @@ s.e.  0.0198   0.0175    0.0173
 sigma^2 = 0.00011193,  conditional log likelihood = 5707.24
 AIC = -11406.47   AICc = -11406.45   BIC = -11384.44
 1823 residuals; 193 observations used for differencing and conditioning</code></pre>
-<p>The same fit as a classic Box–Jenkins estimation report, with t tests, AIC and SBC, the correlations of the estimates, the autocorrelation check of the residuals and the estimated factors (moving average coefficients follow the Box–Jenkins sign convention <span class="math inline">1 - \theta B</span>):</p>
+<p>Written out in full, with every factor and difference multiplied out, the fitted model is one explicit equation. Its coefficients carry their own signs, so it reads the same whichever sign convention the factors use (R writes a moving average factor as <span class="math inline">1 + \theta B</span>, Box and Jenkins as <span class="math inline">1 - \theta B</span>):</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span>, style <span class="op">=</span> <span class="st">"classic"</span><span class="op">)</span></span></code></pre></div>
-<pre><code>               Conditional Least Squares Estimation
+<code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="va">equation</span></span></code></pre></div>
+<pre><code>Fitted ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168] written out in full (log scale):
 
-                            Standard             Approx
-       Parameter  Estimate     Error  t Value  Pr &gt; |t|  Lag
-       MA1,1      -0.53362   0.01983   -26.91    &lt;.0001    1
-       MA2,1       0.68482   0.01751    39.10    &lt;.0001   24
-       MA3,1       0.73615   0.01731    42.53    &lt;.0001  168
-
-          Variance Estimate                 0.0001119344
-          Std Error Estimate                   0.0105799
-          AIC                                  -11408.47
-          SBC                                  -11391.95
-          Number of Residuals                       1823
-          * AIC and SBC from the conditional likelihood.
-
-                Correlations of Parameter Estimates
-
-                 Parameter   MA1,1   MA2,1   MA3,1
-                 MA1,1       1.000  -0.021  -0.002
-                 MA2,1      -0.021   1.000  -0.156
-                 MA3,1      -0.002  -0.156   1.000
-
-                Autocorrelation Check of Residuals
-
- To    Chi-        Pr &gt;
-Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
-  6   77.12   3  &lt;.0001    0.069  0.127 -0.022 -0.048 -0.069 -0.117
- 12  124.87   9  &lt;.0001   -0.117 -0.088 -0.045 -0.051  0.008  0.002
- 18  139.80  15  &lt;.0001   -0.037 -0.020 -0.040 -0.043 -0.051  0.016
- 24  165.53  21  &lt;.0001    0.007 -0.002  0.055  0.008  0.054  0.089
- 30  174.21  27  &lt;.0001    0.026 -0.010 -0.038 -0.029 -0.039 -0.012
- 36  185.09  33  &lt;.0001   -0.054 -0.025  0.044  0.010  0.009  0.015
- 42  197.49  39  &lt;.0001    0.035  0.058 -0.018  0.031 -0.010  0.026
- 48  227.32  45  &lt;.0001   -0.024 -0.059  0.010 -0.044 -0.064 -0.075
-
-                   Normality Tests of Residuals
-
-                                             Approx
-               Test              Statistic  p Value
-               Jarque-Bera        274.3100   &lt;.0001
-               Shapiro-Wilk         0.9805   &lt;.0001
-               Anderson-Darling     7.2703   &lt;.0001
-
-               Skewness    -0.0035
-               Kurtosis     4.9003
-
-                    Model for variable elec_vic
-
-               Period(s) of Differencing    1,24,168
-               Transformation               log(y)
-               No mean term in this model.
-
-               Moving Average Factors
-               Factor 1:  1 + 0.53362 B**(1)
-               Factor 2:  1 - 0.68482 B**(24)
-               Factor 3:  1 - 0.73615 B**(168)</code></pre>
-<p>Diagnostic checking and order selection:</p>
+  Z[t] = Z[t-1] + Z[t-24] - Z[t-25] + Z[t-168] - Z[t-169] - Z[t-192] + Z[t-193]
+         + a[t] + 0.5336 a[t-1] - 0.6848 a[t-24] - 0.3654 a[t-25]
+         - 0.7362 a[t-168] - 0.3928 a[t-169] + 0.5041 a[t-192]
+         + 0.2690 a[t-193]
+  where Z[t] = log(Y[t]), Y[t] is elec_vic and a[t] is white noise with
+  variance 0.0001119344.</code></pre>
+<p>The same fit as a classic Box–Jenkins estimation report, with t tests, AIC and SBC, the correlations of the estimates, the autocorrelation check of the residuals, the estimated factors (moving average coefficients follow the Box–Jenkins sign convention <span class="math inline">1 - \theta B</span>) and the explicit equation:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span>, style <span class="op">=</span> <span class="st">"classic"</span><span class="op">)</span></span></code></pre></div>
+<pre><code>                Conditional Least Squares Estimation
+
+                             Standard             Approx
+        Parameter  Estimate     Error  t Value  Pr &gt; |t|  Lag
+        MA1,1      -0.53362   0.01983   -26.91    &lt;.0001    1
+        MA2,1       0.68482   0.01751    39.10    &lt;.0001   24
+        MA3,1       0.73615   0.01731    42.53    &lt;.0001  168
+
+           Variance Estimate                 0.0001119344
+           Std Error Estimate                   0.0105799
+           AIC                                  -11408.47
+           SBC                                  -11391.95
+           Number of Residuals                       1823
+           * AIC and SBC from the conditional likelihood.
+
+                 Correlations of Parameter Estimates
+
+                  Parameter   MA1,1   MA2,1   MA3,1
+                  MA1,1       1.000  -0.021  -0.002
+                  MA2,1      -0.021   1.000  -0.156
+                  MA3,1      -0.002  -0.156   1.000
+
+                 Autocorrelation Check of Residuals
+
+  To    Chi-        Pr &gt;
+ Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
+   6   77.12   3  &lt;.0001    0.069  0.127 -0.022 -0.048 -0.069 -0.117
+  12  124.87   9  &lt;.0001   -0.117 -0.088 -0.045 -0.051  0.008  0.002
+  18  139.80  15  &lt;.0001   -0.037 -0.020 -0.040 -0.043 -0.051  0.016
+  24  165.53  21  &lt;.0001    0.007 -0.002  0.055  0.008  0.054  0.089
+  30  174.21  27  &lt;.0001    0.026 -0.010 -0.038 -0.029 -0.039 -0.012
+  36  185.09  33  &lt;.0001   -0.054 -0.025  0.044  0.010  0.009  0.015
+  42  197.49  39  &lt;.0001    0.035  0.058 -0.018  0.031 -0.010  0.026
+  48  227.32  45  &lt;.0001   -0.024 -0.059  0.010 -0.044 -0.064 -0.075
+
+                    Normality Tests of Residuals
+
+                                              Approx
+                Test              Statistic  p Value
+                Jarque-Bera        274.3100   &lt;.0001
+                Shapiro-Wilk         0.9805   &lt;.0001
+                Anderson-Darling     7.2703   &lt;.0001
+
+                Skewness    -0.0035
+                Kurtosis     4.9003
+
+                     Model for variable elec_vic
+
+                Period(s) of Differencing    1,24,168
+                Transformation               log(y)
+                No mean term in this model.
+
+                Moving Average Factors
+                Factor 1:  1 + 0.53362 B**(1)
+                Factor 2:  1 - 0.68482 B**(24)
+                Factor 3:  1 - 0.73615 B**(168)
+
+                  Fitted Model Written Out in Full
+
+Z[t] = Z[t-1] + Z[t-24] - Z[t-25] + Z[t-168] - Z[t-169] - Z[t-192]
+       + Z[t-193]
+       + a[t] + 0.53362 a[t-1] - 0.68482 a[t-24] - 0.36543 a[t-25]
+       - 0.73615 a[t-168] - 0.39282 a[t-169] + 0.50413 a[t-192]
+       + 0.26901 a[t-193]
+where Z[t] = log(Y[t]), Y[t] is elec_vic and a[t] is white noise with
+variance 0.0001119344.</code></pre>
+<p>Diagnostic checking and order selection:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/overfit.html">overfit</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>        <span class="co"># one extra term in each of the six factors</span></span></code></pre></div>
 <pre><code>              added  estimate t.value   p.value    dSBC
             AR: ar1  0.279672  6.8126 1.298e-11 -30.054
@@ -189,7 +210,7 @@ Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
    SMA(24): sma24_2 -0.124112 -5.2557 1.648e-07 -22.056
  SAR(168): sar168_1 -0.006635 -0.1954 8.451e-01   7.470
  SMA(168): sma168_2  0.004714  0.1886 8.505e-01   7.471</code></pre>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ds_grid.html">ds_grid</a></span><span class="op">(</span><span class="va">elec_vic</span>, d <span class="op">=</span> <span class="fl">1</span>, D <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, transform <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span>   <span class="co"># 144 models</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">g</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model"</span>, <span class="st">"k"</span>, <span class="st">"SBC"</span>, <span class="st">"n.insig"</span>, <span class="st">"LB.p"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
 <pre><code>                               model k       SBC n.insig         LB.p
@@ -199,7 +220,7 @@ Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
  ARIMA(2,1,1)(1,1,1)[24](0,1,1)[168] 6 -11429.56       2 9.492318e-11
  ARIMA(1,1,2)(1,1,1)[24](0,1,1)[168] 6 -11428.79       2 2.588374e-11</code></pre>
 <p>Forecasts are transformed back to the original scale, with intervals from the ψ-weights of the full model. All plots are ggplot2 objects with a time axis in dates, and all tables are tibbles, so results can be modified, combined and exported with the usual tidyverse tools:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/dsarima.html">dsarima</a></span><span class="op">(</span><span class="va">elec_vic</span>, order <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>                seasonal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, transform <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span></span>
@@ -208,12 +229,12 @@ Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
 <div class="float">
 <img src="reference/figures/README-forecast.png" alt="Forecasts for the next two days"><div class="figcaption">Forecasts for the next two days</div>
 </div>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span>    <span class="co"># residual diagnostics</span></span></code></pre></div>
 <div class="float">
 <img src="reference/figures/README-diagnostics.png" alt="Residual diagnostics"><div class="figcaption">Residual diagnostics</div>
 </div>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span></span></code></pre></div>
 <pre><code># A tibble: 5 x 5
   term     estimate std.error statistic   p.value
@@ -223,13 +244,13 @@ Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
 3 sar24_1     0.150    0.0351      4.26 2.12e-  5
 4 sma24_1    -0.747    0.0242    -30.8  4.92e-168
 5 sma168_1   -0.720    0.0179    -40.3  5.94e-254</code></pre>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model"</span>, <span class="st">"sigma2"</span>, <span class="st">"AIC"</span>, <span class="st">"BIC"</span>, <span class="st">"SBC"</span>, <span class="st">"nobs"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <pre><code># A tibble: 1 x 6
   model                                 sigma2     AIC     BIC     SBC  nobs
   &lt;chr&gt;                                  &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt; &lt;int&gt;
 1 ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] 0.000108 -11462. -11429. -11436.  1823</code></pre>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">fc</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <pre><code># A tibble: 4 x 8
   time                 step .mean    .se .lower_80 .upper_80 .lower_95 .upper_95
@@ -244,7 +265,7 @@ Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
 <a class="anchor" aria-label="anchor" href="#automatic-modelling-with-autodsarima"></a>
 </h2>
 <p><code><a href="reference/auto_dsarima.html">auto.dsarima()</a></code> (also <code><a href="reference/auto_dsarima.html">auto_dsarima()</a></code>) chooses the seasonal and regular differences, fits all 144 combinations of <span class="math inline">p, q \le 2</span> and <span class="math inline">P_1, Q_1, P_2, Q_2 \le 1</span> with the same residuals, keeps the stationary and invertible model with the smallest SBC, and adds a difference when an autoregressive factor is close to a unit root:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/auto_dsarima.html">auto.dsarima</a></span><span class="op">(</span><span class="va">elec_vic</span>, transform <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span></span></code></pre></div>
 <p>In a simulation study with six known double seasonal models (20 series of twelve weeks of hourly data each), it recovered:</p>
 <table class="table">
@@ -310,29 +331,33 @@ Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
 <p>The forecasts of the selected models were as accurate as those of the true models, and one search took about 3 seconds per series on a single core. Details are in the article <a href="https://novrisuhermi.github.io/dsarima/articles/auto-dsarima.html">Automatic modelling</a>.</p>
 </div>
 <div class="section level2">
-<h2 id="tables-for-manuscripts">Tables for manuscripts<a class="anchor" aria-label="anchor" href="#tables-for-manuscripts"></a>
+<h2 id="equation-and-tables-for-manuscripts">Equation and tables for manuscripts<a class="anchor" aria-label="anchor" href="#equation-and-tables-for-manuscripts"></a>
 </h2>
-<p><code>summary(fit, style = "latex")</code> (or <code>ds_latex(fit, file = "table.tex")</code>) writes the estimates and the diagnostic tests as booktabs tables, with the usual symbols (<span class="math inline">\phi_j</span>, <span class="math inline">\theta_j</span>, <span class="math inline">\Phi^{(s)}_j</span>, <span class="math inline">\Theta^{(s)}_j</span>), aligned decimals and a note on the sign convention:</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode latex"><code class="sourceCode latex"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="kw">\begin</span>{<span class="ex">tabular</span>}{lrrrrr}</span>
-<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="fu">\toprule</span></span>
-<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>  Parameter            <span class="op">&amp;</span> Lag <span class="op">&amp;</span> Estimate  <span class="op">&amp;</span> Std.<span class="fu">\ </span>error <span class="op">&amp;</span> <span class="ss">$t$</span> value <span class="op">&amp;</span> <span class="ss">$p$</span>-value <span class="fu">\\</span></span>
-<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>  <span class="fu">\midrule</span></span>
-<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>  <span class="ss">$</span><span class="sc">\phi</span><span class="ss">_{1}$</span>           <span class="op">&amp;</span> 1   <span class="op">&amp;</span> <span class="ss">$0.2674$</span>  <span class="op">&amp;</span> <span class="ss">$0.0421$</span>    <span class="op">&amp;</span> <span class="ss">$6.35$</span>    <span class="op">&amp;</span> <span class="ss">$&lt;0.0001$</span> <span class="fu">\\</span></span>
-<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>  <span class="ss">$</span><span class="sc">\theta</span><span class="ss">_{1}$</span>         <span class="op">&amp;</span> 1   <span class="op">&amp;</span> <span class="ss">$-0.3187$</span> <span class="op">&amp;</span> <span class="ss">$0.0413$</span>    <span class="op">&amp;</span> <span class="ss">$-7.72$</span>   <span class="op">&amp;</span> <span class="ss">$&lt;0.0001$</span> <span class="fu">\\</span></span>
-<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>  <span class="ss">$</span><span class="sc">\Phi</span><span class="ss">^{(24)}_{1}$</span>    <span class="op">&amp;</span> 24  <span class="op">&amp;</span> <span class="ss">$0.1497$</span>  <span class="op">&amp;</span> <span class="ss">$0.0351$</span>    <span class="op">&amp;</span> <span class="ss">$4.26$</span>    <span class="op">&amp;</span> <span class="ss">$&lt;0.0001$</span> <span class="fu">\\</span></span>
-<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a>  <span class="ss">$</span><span class="sc">\Theta</span><span class="ss">^{(24)}_{1}$</span>  <span class="op">&amp;</span> 24  <span class="op">&amp;</span> <span class="ss">$0.7468$</span>  <span class="op">&amp;</span> <span class="ss">$0.0242$</span>    <span class="op">&amp;</span> <span class="ss">$30.81$</span>   <span class="op">&amp;</span> <span class="ss">$&lt;0.0001$</span> <span class="fu">\\</span></span>
-<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a>  <span class="ss">$</span><span class="sc">\Theta</span><span class="ss">^{(168)}_{1}$</span> <span class="op">&amp;</span> 168 <span class="op">&amp;</span> <span class="ss">$0.7197$</span>  <span class="op">&amp;</span> <span class="ss">$0.0179$</span>    <span class="op">&amp;</span> <span class="ss">$40.26$</span>   <span class="op">&amp;</span> <span class="ss">$&lt;0.0001$</span> <span class="fu">\\</span></span>
-<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a>  <span class="fu">\bottomrule</span></span>
-<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a><span class="kw">\end</span>{<span class="ex">tabular</span>}</span></code></pre></div>
-<p>With <code>\usepackage{booktabs}</code> in the preamble and the file read with <code>\input{table}</code>, pdflatex sets the two tables of this fit as follows:</p>
+<p><code>summary(fit, style = "latex")</code> (or <code>ds_latex(fit, file = "table.tex")</code>) writes the fitted model as a numbered equation with every factor and difference multiplied out, followed by the estimates and the diagnostic tests as booktabs tables, with the usual symbols (<span class="math inline">\phi_j</span>, <span class="math inline">\theta_j</span>, <span class="math inline">\Phi^{(s)}_j</span>, <span class="math inline">\Theta^{(s)}_j</span>), aligned decimals and a note on the sign convention. For the model chosen by <code><a href="reference/auto_dsarima.html">auto.dsarima()</a></code> above, the equation is</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode latex"><code class="sourceCode latex"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="co">% ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] written out in full (dsarima); needs \usepackage{amsmath}</span></span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a><span class="kw">\begin</span>{<span class="ex">equation</span>}</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a><span class="ss">  </span><span class="sc">\label</span><span class="ss">{eq:dsarima}</span></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a><span class="ss">  </span><span class="kw">\begin</span>{<span class="ex">split</span>}</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a><span class="ss">    Z_t ={}&amp; 1.2674</span><span class="sc">\,</span><span class="ss">Z_{t-1} - 0.2674</span><span class="sc">\,</span><span class="ss">Z_{t-2} + 1.1497</span><span class="sc">\,</span><span class="ss">Z_{t-24} - 1.4572</span><span class="sc">\,</span><span class="ss">Z_{t-25} </span><span class="sc">\\</span></span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a><span class="ss">    &amp;{}+ 0.3075</span><span class="sc">\,</span><span class="ss">Z_{t-26} - 0.1497</span><span class="sc">\,</span><span class="ss">Z_{t-48} + 0.1898</span><span class="sc">\,</span><span class="ss">Z_{t-49} - 0.0400</span><span class="sc">\,</span><span class="ss">Z_{t-50} </span><span class="sc">\\</span></span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a><span class="ss">    &amp;{}+ Z_{t-168} - 1.2674</span><span class="sc">\,</span><span class="ss">Z_{t-169} + 0.2674</span><span class="sc">\,</span><span class="ss">Z_{t-170} - 1.1497</span><span class="sc">\,</span><span class="ss">Z_{t-192} </span><span class="sc">\\</span></span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a><span class="ss">    &amp;{}+ 1.4572</span><span class="sc">\,</span><span class="ss">Z_{t-193} - 0.3075</span><span class="sc">\,</span><span class="ss">Z_{t-194} + 0.1497</span><span class="sc">\,</span><span class="ss">Z_{t-216} </span><span class="sc">\\</span></span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a><span class="ss">    &amp;{}- 0.1898</span><span class="sc">\,</span><span class="ss">Z_{t-217} + 0.0400</span><span class="sc">\,</span><span class="ss">Z_{t-218} </span><span class="sc">\\</span></span>
+<span id="cb23-10"><a href="#cb23-10" tabindex="-1"></a><span class="ss">    &amp;{}+ a_t + 0.3187</span><span class="sc">\,</span><span class="ss">a_{t-1} - 0.7468</span><span class="sc">\,</span><span class="ss">a_{t-24} - 0.2380</span><span class="sc">\,</span><span class="ss">a_{t-25} </span><span class="sc">\\</span></span>
+<span id="cb23-11"><a href="#cb23-11" tabindex="-1"></a><span class="ss">    &amp;{}- 0.7197</span><span class="sc">\,</span><span class="ss">a_{t-168} - 0.2294</span><span class="sc">\,</span><span class="ss">a_{t-169} + 0.5375</span><span class="sc">\,</span><span class="ss">a_{t-192} </span><span class="sc">\\</span></span>
+<span id="cb23-12"><a href="#cb23-12" tabindex="-1"></a><span class="ss">    &amp;{}+ 0.1713</span><span class="sc">\,</span><span class="ss">a_{t-193}</span></span>
+<span id="cb23-13"><a href="#cb23-13" tabindex="-1"></a><span class="ss">  </span><span class="kw">\end</span>{<span class="ex">split</span>}</span>
+<span id="cb23-14"><a href="#cb23-14" tabindex="-1"></a><span class="kw">\end</span>{<span class="ex">equation</span>}</span>
+<span id="cb23-15"><a href="#cb23-15" tabindex="-1"></a>where <span class="ss">$Z_t = </span><span class="sc">\log</span><span class="ss"> Y_t$</span> and <span class="ss">$a_t$</span> is white noise.</span></code></pre></div>
+<p>With <code>\usepackage{amsmath}</code> and <code>\usepackage{booktabs}</code> in the preamble and the file read with <code>\input{table}</code>, pdflatex sets the equation and the two tables of this fit as follows:</p>
 <p align="center">
-<img src="reference/figures/README-latex.svg" width="560" alt="The two tables of ds_latex(fit) typeset by pdflatex: the conditional least squares estimates with standard errors, t values and p-values, and the Ljung-Box and normality tests of the residuals"></p>
+<img src="reference/figures/README-latex.svg" width="560" alt="The fitted equation and the two tables of ds_latex(fit) typeset by pdflatex: the model written out in full, the conditional least squares estimates with standard errors, t values and p-values, and the Ljung-Box and normality tests of the residuals"></p>
 </div>
 <div class="section level2">
 <h2 id="complete-diagnostic-checking">Complete diagnostic checking<a class="anchor" aria-label="anchor" href="#complete-diagnostic-checking"></a>
 </h2>
 <p><code><a href="reference/ds_check.html">ds_check()</a></code> gives the t tests of all coefficients, Ljung–Box tests at the short and seasonal lags and three normality tests, each with its decision:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/ds_check.html">ds_check</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span></span></code></pre></div>
 <pre><code>Diagnostic check of ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] for elec_vic (alpha = 0.05)
 
@@ -386,7 +411,7 @@ All ARMA coefficients significant: yes | residuals white noise at all lags: no |
 <tr>
 <td>Reports</td>
 <td>
-<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code>summary(fit)</code> in R layout, <code>summary(fit, style = "classic")</code> as a classic Box–Jenkins report, <code>summary(fit, style = "latex")</code> / <code><a href="reference/ds_latex.html">ds_latex()</a></code> as booktabs tables for manuscripts</td>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code>summary(fit)</code> in R layout, <code>summary(fit, style = "classic")</code> as a classic Box–Jenkins report, the fitted model written out in full (<code>fit$equation</code>, <code><a href="reference/ds_equation.html">ds_equation()</a></code>), <code>summary(fit, style = "latex")</code> / <code><a href="reference/ds_latex.html">ds_latex()</a></code> as a numbered equation and booktabs tables for manuscripts</td>
 </tr>
 <tr>
 <td>Graphics</td>
@@ -576,7 +601,7 @@ All ARMA coefficients significant: yes | residuals white noise at all lags: no |
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"dsarima"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

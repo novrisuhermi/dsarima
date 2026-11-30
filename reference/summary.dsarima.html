@@ -97,12 +97,17 @@ the estimated factors).</p>
   coefficient table <code>coefficients</code> (estimate, standard error, t value
   and p-value with \(m - k\) degrees of freedom), the parameter table of
   the classic report <code>classic_table</code>, the residual check <code>lb</code>, the
-  normality tests <code>normality</code> (see <code><a href="normality_test.html">normality_test</a></code>), the fit
+  normality tests <code>normality</code> (see <code><a href="normality_test.html">normality_test</a></code>), the
+  explicit equation <code>equation</code> (see <code><a href="ds_equation.html">ds_equation</a></code>), the fit
   statistics and the fitted object.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>In the classic report, moving average coefficients follow the Box-Jenkins
+    <p>Both layouts also show the fitted model written out in full, with all
+factors and differences multiplied out (see <code><a href="ds_equation.html">ds_equation</a></code>).
+Its coefficients carry their own signs, so it reads the same whatever sign
+convention the factors use.</p>
+<p>In the classic report, moving average coefficients follow the Box-Jenkins
 sign convention \(1 - \theta_1 B - \dots\), so they
 have the opposite sign of <code>coef(object)</code>. Parameters are named
 <code>MU</code> for the mean, <code>MAf,j</code> and <code>ARf,j</code> for the <code>j</code>-th
@@ -125,6 +130,14 @@ coefficient of the <code>f</code>-th moving average or autoregressive factor, an
 <span class="r-out co"><span class="r-pr">#&gt;</span> sma168_1 -0.73615    0.01731  -42.53   &lt;2e-16 ***</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Fitted model written out in full:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Y[t] = Y[t-1] + Y[t-24] - Y[t-25] + Y[t-168] - Y[t-169] - Y[t-192] + Y[t-193]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          + a[t] + 0.5336 a[t-1] - 0.6848 a[t-24] - 0.3654 a[t-25]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          - 0.7362 a[t-168] - 0.3928 a[t-169] + 0.5041 a[t-192]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          + 0.2690 a[t-193]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   where Y[t] is log(elec_vic) and a[t] is white noise with variance</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   0.0001119344.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residual variance: 0.00011193 (standard error 0.01058) on 1820 degrees of freedom</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Conditional log likelihood: 5707.24   AIC: -11406.47   AICc: -11406.45   BIC: -11384.44</span>
@@ -203,7 +216,29 @@ coefficient of the <code>f</code>-th moving average or autoregressive factor, an
 <span class="r-out co"><span class="r-pr">#&gt;</span>                Factor 2:  1 - 0.68482 B**(24)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                Factor 3:  1 - 0.73615 B**(168)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  Fitted Model Written Out in Full</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Y[t] = Y[t-1] + Y[t-24] - Y[t-25] + Y[t-168] - Y[t-169] - Y[t-192]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        + Y[t-193]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        + a[t] + 0.53362 a[t-1] - 0.68482 a[t-24] - 0.36543 a[t-25]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        - 0.73615 a[t-168] - 0.39282 a[t-169] + 0.50413 a[t-192]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        + 0.26901 a[t-193]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> where Y[t] is log(elec_vic) and a[t] is white noise with variance</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.0001119344.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span>, style <span class="op">=</span> <span class="st">"latex"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> % ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168] written out in full (dsarima); needs \usepackage{amsmath}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \begin{equation}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   \label{eq:dsarima}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   \begin{split}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     Y_t ={}&amp; Y_{t-1} + Y_{t-24} - Y_{t-25} + Y_{t-168} - Y_{t-169} - Y_{t-192} + Y_{t-193} \\</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     &amp;{}+ a_t + 0.5336\,a_{t-1} - 0.6848\,a_{t-24} - 0.3654\,a_{t-25} \\</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     &amp;{}- 0.7362\,a_{t-168} - 0.3928\,a_{t-169} + 0.5041\,a_{t-192} \\</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     &amp;{}+ 0.2690\,a_{t-193}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   \end{split}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> \end{equation}</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> where $a_t$ is white noise.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> % ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168], conditional least squares (dsarima); needs \usepackage{booktabs}</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> \begin{table}[htbp]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   \centering</span>

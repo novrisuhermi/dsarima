@@ -43,9 +43,17 @@ table `coefficients` (estimate, standard error, t value and p-value with
 `classic_table`, the residual check `lb`, the normality tests
 `normality` (see
 [`normality_test`](https://novrisuhermi.github.io/dsarima/reference/normality_test.md)),
+the explicit equation `equation` (see
+[`ds_equation`](https://novrisuhermi.github.io/dsarima/reference/ds_equation.md)),
 the fit statistics and the fitted object.
 
 ## Details
+
+Both layouts also show the fitted model written out in full, with all
+factors and differences multiplied out (see
+[`ds_equation`](https://novrisuhermi.github.io/dsarima/reference/ds_equation.md)).
+Its coefficients carry their own signs, so it reads the same whatever
+sign convention the factors use.
 
 In the classic report, moving average coefficients follow the
 Box-Jenkins sign convention \\1 - \theta_1 B - \dots\\, so they have the
@@ -69,6 +77,14 @@ summary(fit)
 #> sma168_1 -0.73615    0.01731  -42.53   <2e-16 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+#> 
+#> Fitted model written out in full:
+#>   Y[t] = Y[t-1] + Y[t-24] - Y[t-25] + Y[t-168] - Y[t-169] - Y[t-192] + Y[t-193]
+#>          + a[t] + 0.5336 a[t-1] - 0.6848 a[t-24] - 0.3654 a[t-25]
+#>          - 0.7362 a[t-168] - 0.3928 a[t-169] + 0.5041 a[t-192]
+#>          + 0.2690 a[t-193]
+#>   where Y[t] is log(elec_vic) and a[t] is white noise with variance
+#>   0.0001119344.
 #> 
 #> Residual variance: 0.00011193 (standard error 0.01058) on 1820 degrees of freedom
 #> Conditional log likelihood: 5707.24   AIC: -11406.47   AICc: -11406.45   BIC: -11384.44
@@ -147,7 +163,29 @@ summary(fit, style = "classic")
 #>                Factor 2:  1 - 0.68482 B**(24)
 #>                Factor 3:  1 - 0.73615 B**(168)
 #> 
+#>                  Fitted Model Written Out in Full
+#> 
+#> Y[t] = Y[t-1] + Y[t-24] - Y[t-25] + Y[t-168] - Y[t-169] - Y[t-192]
+#>        + Y[t-193]
+#>        + a[t] + 0.53362 a[t-1] - 0.68482 a[t-24] - 0.36543 a[t-25]
+#>        - 0.73615 a[t-168] - 0.39282 a[t-169] + 0.50413 a[t-192]
+#>        + 0.26901 a[t-193]
+#> where Y[t] is log(elec_vic) and a[t] is white noise with variance
+#> 0.0001119344.
+#> 
 summary(fit, style = "latex")
+#> % ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168] written out in full (dsarima); needs \usepackage{amsmath}
+#> \begin{equation}
+#>   \label{eq:dsarima}
+#>   \begin{split}
+#>     Y_t ={}& Y_{t-1} + Y_{t-24} - Y_{t-25} + Y_{t-168} - Y_{t-169} - Y_{t-192} + Y_{t-193} \\
+#>     &{}+ a_t + 0.5336\,a_{t-1} - 0.6848\,a_{t-24} - 0.3654\,a_{t-25} \\
+#>     &{}- 0.7362\,a_{t-168} - 0.3928\,a_{t-169} + 0.5041\,a_{t-192} \\
+#>     &{}+ 0.2690\,a_{t-193}
+#>   \end{split}
+#> \end{equation}
+#> where $a_t$ is white noise.
+#> 
 #> % ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168], conditional least squares (dsarima); needs \usepackage{booktabs}
 #> \begin{table}[htbp]
 #>   \centering

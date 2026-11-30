@@ -134,6 +134,13 @@ An object of class `"dsarima"`, a list with components
 
   a short description such as `"ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168]"`.
 
+- equation:
+
+  the fitted model written out in full, with all factors and differences
+  multiplied out, as \\Z_t = c + \sum_j \pi_j Z\_{t-j} + a_t + \sum_k
+  \vartheta_k a\_{t-k}\\; see
+  [`ds_equation`](https://novrisuhermi.github.io/dsarima/reference/ds_equation.md).
+
 and further components used by the methods.
 
 ## Details
@@ -241,5 +248,15 @@ summary(fit, style = "classic")
 #>                Factor 1:  1 + 0.53362 B**(1)
 #>                Factor 2:  1 - 0.68482 B**(24)
 #>                Factor 3:  1 - 0.73615 B**(168)
+#> 
+#>                  Fitted Model Written Out in Full
+#> 
+#> Y[t] = Y[t-1] + Y[t-24] - Y[t-25] + Y[t-168] - Y[t-169] - Y[t-192]
+#>        + Y[t-193]
+#>        + a[t] + 0.53362 a[t-1] - 0.68482 a[t-24] - 0.36543 a[t-25]
+#>        - 0.73615 a[t-168] - 0.39282 a[t-169] + 0.50413 a[t-192]
+#>        + 0.26901 a[t-193]
+#> where Y[t] is log(elec_vic) and a[t] is white noise with variance
+#> 0.0001119344.
 #> 
 ```

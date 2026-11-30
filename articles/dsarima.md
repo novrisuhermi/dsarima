@@ -129,79 +129,121 @@ fit
 #> 1823 residuals; 193 observations used for differencing and conditioning
 ```
 
+Written out in full, with the moving average factors and the three
+differences multiplied out, the fitted model is one explicit equation.
+Its coefficients carry their own signs, so it reads the same whichever
+sign convention the factors are written in:
+
+``` r
+
+fit$equation
+#> Fitted ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168] written out in full (log scale):
+#> 
+#>   Z[t] = Z[t-1] + Z[t-24] - Z[t-25] + Z[t-168] - Z[t-169] - Z[t-192] + Z[t-193]
+#>          + a[t] + 0.5336 a[t-1] - 0.6848 a[t-24] - 0.3654 a[t-25]
+#>          - 0.7362 a[t-168] - 0.3928 a[t-169] + 0.5041 a[t-192]
+#>          + 0.2690 a[t-193]
+#>   where Z[t] = log(Y[t]), Y[t] is elec_vic and a[t] is white noise with
+#>   variance 0.0001119344.
+```
+
 The classic Box–Jenkins report adds the t tests, the correlations of the
-estimates, the Ljung–Box check of the residuals, the normality tests and
+estimates, the Ljung–Box check of the residuals, the normality tests,
 the estimated factors (moving average coefficients follow the
-Box–Jenkins sign convention 1 - \theta_1 B):
+Box–Jenkins sign convention 1 - \theta_1 B) and the same explicit
+equation:
 
 ``` r
 
 summary(fit, style = "classic")
-#>                Conditional Least Squares Estimation
+#>                 Conditional Least Squares Estimation
 #> 
-#>                             Standard             Approx
-#>        Parameter  Estimate     Error  t Value  Pr > |t|  Lag
-#>        MA1,1      -0.53362   0.01983   -26.91    <.0001    1
-#>        MA2,1       0.68482   0.01751    39.10    <.0001   24
-#>        MA3,1       0.73615   0.01731    42.53    <.0001  168
+#>                              Standard             Approx
+#>         Parameter  Estimate     Error  t Value  Pr > |t|  Lag
+#>         MA1,1      -0.53362   0.01983   -26.91    <.0001    1
+#>         MA2,1       0.68482   0.01751    39.10    <.0001   24
+#>         MA3,1       0.73615   0.01731    42.53    <.0001  168
 #> 
-#>           Variance Estimate                 0.0001119344
-#>           Std Error Estimate                   0.0105799
-#>           AIC                                  -11408.47
-#>           SBC                                  -11391.95
-#>           Number of Residuals                       1823
-#>           * AIC and SBC from the conditional likelihood.
+#>            Variance Estimate                 0.0001119344
+#>            Std Error Estimate                   0.0105799
+#>            AIC                                  -11408.47
+#>            SBC                                  -11391.95
+#>            Number of Residuals                       1823
+#>            * AIC and SBC from the conditional likelihood.
 #> 
-#>                 Correlations of Parameter Estimates
+#>                  Correlations of Parameter Estimates
 #> 
-#>                  Parameter   MA1,1   MA2,1   MA3,1
-#>                  MA1,1       1.000  -0.021  -0.002
-#>                  MA2,1      -0.021   1.000  -0.156
-#>                  MA3,1      -0.002  -0.156   1.000
+#>                   Parameter   MA1,1   MA2,1   MA3,1
+#>                   MA1,1       1.000  -0.021  -0.002
+#>                   MA2,1      -0.021   1.000  -0.156
+#>                   MA3,1      -0.002  -0.156   1.000
 #> 
-#>                 Autocorrelation Check of Residuals
+#>                  Autocorrelation Check of Residuals
 #> 
-#>  To    Chi-        Pr >
-#> Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
-#>   6   77.12   3  <.0001    0.069  0.127 -0.022 -0.048 -0.069 -0.117
-#>  12  124.87   9  <.0001   -0.117 -0.088 -0.045 -0.051  0.008  0.002
-#>  18  139.80  15  <.0001   -0.037 -0.020 -0.040 -0.043 -0.051  0.016
-#>  24  165.53  21  <.0001    0.007 -0.002  0.055  0.008  0.054  0.089
-#>  30  174.21  27  <.0001    0.026 -0.010 -0.038 -0.029 -0.039 -0.012
-#>  36  185.09  33  <.0001   -0.054 -0.025  0.044  0.010  0.009  0.015
-#>  42  197.49  39  <.0001    0.035  0.058 -0.018  0.031 -0.010  0.026
-#>  48  227.32  45  <.0001   -0.024 -0.059  0.010 -0.044 -0.064 -0.075
+#>   To    Chi-        Pr >
+#>  Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
+#>    6   77.12   3  <.0001    0.069  0.127 -0.022 -0.048 -0.069 -0.117
+#>   12  124.87   9  <.0001   -0.117 -0.088 -0.045 -0.051  0.008  0.002
+#>   18  139.80  15  <.0001   -0.037 -0.020 -0.040 -0.043 -0.051  0.016
+#>   24  165.53  21  <.0001    0.007 -0.002  0.055  0.008  0.054  0.089
+#>   30  174.21  27  <.0001    0.026 -0.010 -0.038 -0.029 -0.039 -0.012
+#>   36  185.09  33  <.0001   -0.054 -0.025  0.044  0.010  0.009  0.015
+#>   42  197.49  39  <.0001    0.035  0.058 -0.018  0.031 -0.010  0.026
+#>   48  227.32  45  <.0001   -0.024 -0.059  0.010 -0.044 -0.064 -0.075
 #> 
-#>                    Normality Tests of Residuals
+#>                     Normality Tests of Residuals
 #> 
-#>                                              Approx
-#>                Test              Statistic  p Value
-#>                Jarque-Bera        274.3100   <.0001
-#>                Shapiro-Wilk         0.9805   <.0001
-#>                Anderson-Darling     7.2703   <.0001
+#>                                               Approx
+#>                 Test              Statistic  p Value
+#>                 Jarque-Bera        274.3100   <.0001
+#>                 Shapiro-Wilk         0.9805   <.0001
+#>                 Anderson-Darling     7.2703   <.0001
 #> 
-#>                Skewness    -0.0035
-#>                Kurtosis     4.9003
+#>                 Skewness    -0.0035
+#>                 Kurtosis     4.9003
 #> 
-#>                     Model for variable elec_vic
+#>                      Model for variable elec_vic
 #> 
-#>                Period(s) of Differencing    1,24,168
-#>                Transformation               log(y)
-#>                No mean term in this model.
+#>                 Period(s) of Differencing    1,24,168
+#>                 Transformation               log(y)
+#>                 No mean term in this model.
 #> 
-#>                Moving Average Factors
-#>                Factor 1:  1 + 0.53362 B**(1)
-#>                Factor 2:  1 - 0.68482 B**(24)
-#>                Factor 3:  1 - 0.73615 B**(168)
+#>                 Moving Average Factors
+#>                 Factor 1:  1 + 0.53362 B**(1)
+#>                 Factor 2:  1 - 0.68482 B**(24)
+#>                 Factor 3:  1 - 0.73615 B**(168)
+#> 
+#>                   Fitted Model Written Out in Full
+#> 
+#> Z[t] = Z[t-1] + Z[t-24] - Z[t-25] + Z[t-168] - Z[t-169] - Z[t-192]
+#>        + Z[t-193]
+#>        + a[t] + 0.53362 a[t-1] - 0.68482 a[t-24] - 0.36543 a[t-25]
+#>        - 0.73615 a[t-168] - 0.39282 a[t-169] + 0.50413 a[t-192]
+#>        + 0.26901 a[t-193]
+#> where Z[t] = log(Y[t]), Y[t] is elec_vic and a[t] is white noise with
+#> variance 0.0001119344.
 ```
 
 For a manuscript, `summary(fit, style = "latex")` (or
 [`ds_latex()`](https://novrisuhermi.github.io/dsarima/reference/ds_latex.md))
-gives the same results as booktabs tables:
+gives the explicit equation as a numbered LaTeX equation (it needs
+`\usepackage{amsmath}`) and the same results as booktabs tables:
 
 ``` r
 
 summary(fit, style = "latex")
+#> % ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168] written out in full (dsarima); needs \usepackage{amsmath}
+#> \begin{equation}
+#>   \label{eq:dsarima}
+#>   \begin{split}
+#>     Z_t ={}& Z_{t-1} + Z_{t-24} - Z_{t-25} + Z_{t-168} - Z_{t-169} - Z_{t-192} + Z_{t-193} \\
+#>     &{}+ a_t + 0.5336\,a_{t-1} - 0.6848\,a_{t-24} - 0.3654\,a_{t-25} \\
+#>     &{}- 0.7362\,a_{t-168} - 0.3928\,a_{t-169} + 0.5041\,a_{t-192} \\
+#>     &{}+ 0.2690\,a_{t-193}
+#>   \end{split}
+#> \end{equation}
+#> where $Z_t = \log Y_t$ and $a_t$ is white noise.
+#> 
 #> % ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168], conditional least squares (dsarima); needs \usepackage{booktabs}
 #> \begin{table}[htbp]
 #>   \centering
@@ -312,7 +354,7 @@ combinations of the orders in a few seconds:
 
 system.time(fit2 <- auto.dsarima(elec_vic, transform = "log"))
 #>    user  system elapsed 
-#>  27.167   0.018   8.081
+#>  28.263   0.015   8.564
 fit2
 #> ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] on the log scale
 #> Series: elec_vic

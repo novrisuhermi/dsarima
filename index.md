@@ -73,72 +73,103 @@ fit
     AIC = -11406.47   AICc = -11406.45   BIC = -11384.44
     1823 residuals; 193 observations used for differencing and conditioning
 
+Written out in full, with every factor and difference multiplied out,
+the fitted model is one explicit equation. Its coefficients carry their
+own signs, so it reads the same whichever sign convention the factors
+use (R writes a moving average factor as 1 + \theta B, Box and Jenkins
+as 1 - \theta B):
+
+``` r
+
+fit$equation
+```
+
+    Fitted ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168] written out in full (log scale):
+
+      Z[t] = Z[t-1] + Z[t-24] - Z[t-25] + Z[t-168] - Z[t-169] - Z[t-192] + Z[t-193]
+             + a[t] + 0.5336 a[t-1] - 0.6848 a[t-24] - 0.3654 a[t-25]
+             - 0.7362 a[t-168] - 0.3928 a[t-169] + 0.5041 a[t-192]
+             + 0.2690 a[t-193]
+      where Z[t] = log(Y[t]), Y[t] is elec_vic and a[t] is white noise with
+      variance 0.0001119344.
+
 The same fit as a classic Box–Jenkins estimation report, with t tests,
 AIC and SBC, the correlations of the estimates, the autocorrelation
-check of the residuals and the estimated factors (moving average
-coefficients follow the Box–Jenkins sign convention 1 - \theta B):
+check of the residuals, the estimated factors (moving average
+coefficients follow the Box–Jenkins sign convention 1 - \theta B) and
+the explicit equation:
 
 ``` r
 
 summary(fit, style = "classic")
 ```
 
-                   Conditional Least Squares Estimation
+                    Conditional Least Squares Estimation
 
-                                Standard             Approx
-           Parameter  Estimate     Error  t Value  Pr > |t|  Lag
-           MA1,1      -0.53362   0.01983   -26.91    <.0001    1
-           MA2,1       0.68482   0.01751    39.10    <.0001   24
-           MA3,1       0.73615   0.01731    42.53    <.0001  168
+                                 Standard             Approx
+            Parameter  Estimate     Error  t Value  Pr > |t|  Lag
+            MA1,1      -0.53362   0.01983   -26.91    <.0001    1
+            MA2,1       0.68482   0.01751    39.10    <.0001   24
+            MA3,1       0.73615   0.01731    42.53    <.0001  168
 
-              Variance Estimate                 0.0001119344
-              Std Error Estimate                   0.0105799
-              AIC                                  -11408.47
-              SBC                                  -11391.95
-              Number of Residuals                       1823
-              * AIC and SBC from the conditional likelihood.
+               Variance Estimate                 0.0001119344
+               Std Error Estimate                   0.0105799
+               AIC                                  -11408.47
+               SBC                                  -11391.95
+               Number of Residuals                       1823
+               * AIC and SBC from the conditional likelihood.
 
-                    Correlations of Parameter Estimates
+                     Correlations of Parameter Estimates
 
-                     Parameter   MA1,1   MA2,1   MA3,1
-                     MA1,1       1.000  -0.021  -0.002
-                     MA2,1      -0.021   1.000  -0.156
-                     MA3,1      -0.002  -0.156   1.000
+                      Parameter   MA1,1   MA2,1   MA3,1
+                      MA1,1       1.000  -0.021  -0.002
+                      MA2,1      -0.021   1.000  -0.156
+                      MA3,1      -0.002  -0.156   1.000
 
-                    Autocorrelation Check of Residuals
+                     Autocorrelation Check of Residuals
 
-     To    Chi-        Pr >
-    Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
-      6   77.12   3  <.0001    0.069  0.127 -0.022 -0.048 -0.069 -0.117
-     12  124.87   9  <.0001   -0.117 -0.088 -0.045 -0.051  0.008  0.002
-     18  139.80  15  <.0001   -0.037 -0.020 -0.040 -0.043 -0.051  0.016
-     24  165.53  21  <.0001    0.007 -0.002  0.055  0.008  0.054  0.089
-     30  174.21  27  <.0001    0.026 -0.010 -0.038 -0.029 -0.039 -0.012
-     36  185.09  33  <.0001   -0.054 -0.025  0.044  0.010  0.009  0.015
-     42  197.49  39  <.0001    0.035  0.058 -0.018  0.031 -0.010  0.026
-     48  227.32  45  <.0001   -0.024 -0.059  0.010 -0.044 -0.064 -0.075
+      To    Chi-        Pr >
+     Lag  Square  DF   ChiSq   ------------Autocorrelations-------------
+       6   77.12   3  <.0001    0.069  0.127 -0.022 -0.048 -0.069 -0.117
+      12  124.87   9  <.0001   -0.117 -0.088 -0.045 -0.051  0.008  0.002
+      18  139.80  15  <.0001   -0.037 -0.020 -0.040 -0.043 -0.051  0.016
+      24  165.53  21  <.0001    0.007 -0.002  0.055  0.008  0.054  0.089
+      30  174.21  27  <.0001    0.026 -0.010 -0.038 -0.029 -0.039 -0.012
+      36  185.09  33  <.0001   -0.054 -0.025  0.044  0.010  0.009  0.015
+      42  197.49  39  <.0001    0.035  0.058 -0.018  0.031 -0.010  0.026
+      48  227.32  45  <.0001   -0.024 -0.059  0.010 -0.044 -0.064 -0.075
 
-                       Normality Tests of Residuals
+                        Normality Tests of Residuals
 
-                                                 Approx
-                   Test              Statistic  p Value
-                   Jarque-Bera        274.3100   <.0001
-                   Shapiro-Wilk         0.9805   <.0001
-                   Anderson-Darling     7.2703   <.0001
+                                                  Approx
+                    Test              Statistic  p Value
+                    Jarque-Bera        274.3100   <.0001
+                    Shapiro-Wilk         0.9805   <.0001
+                    Anderson-Darling     7.2703   <.0001
 
-                   Skewness    -0.0035
-                   Kurtosis     4.9003
+                    Skewness    -0.0035
+                    Kurtosis     4.9003
 
-                        Model for variable elec_vic
+                         Model for variable elec_vic
 
-                   Period(s) of Differencing    1,24,168
-                   Transformation               log(y)
-                   No mean term in this model.
+                    Period(s) of Differencing    1,24,168
+                    Transformation               log(y)
+                    No mean term in this model.
 
-                   Moving Average Factors
-                   Factor 1:  1 + 0.53362 B**(1)
-                   Factor 2:  1 - 0.68482 B**(24)
-                   Factor 3:  1 - 0.73615 B**(168)
+                    Moving Average Factors
+                    Factor 1:  1 + 0.53362 B**(1)
+                    Factor 2:  1 - 0.68482 B**(24)
+                    Factor 3:  1 - 0.73615 B**(168)
+
+                      Fitted Model Written Out in Full
+
+    Z[t] = Z[t-1] + Z[t-24] - Z[t-25] + Z[t-168] - Z[t-169] - Z[t-192]
+           + Z[t-193]
+           + a[t] + 0.53362 a[t-1] - 0.68482 a[t-24] - 0.36543 a[t-25]
+           - 0.73615 a[t-168] - 0.39282 a[t-169] + 0.50413 a[t-192]
+           + 0.26901 a[t-193]
+    where Z[t] = log(Y[t]), Y[t] is elec_vic and a[t] is white noise with
+    variance 0.0001119344.
 
 Diagnostic checking and order selection:
 
@@ -266,33 +297,43 @@ true models, and one search took about 3 seconds per series on a single
 core. Details are in the article [Automatic
 modelling](https://novrisuhermi.github.io/dsarima/articles/auto-dsarima.html).
 
-## Tables for manuscripts
+## Equation and tables for manuscripts
 
 `summary(fit, style = "latex")` (or `ds_latex(fit, file = "table.tex")`)
-writes the estimates and the diagnostic tests as booktabs tables, with
-the usual symbols (\phi_j, \theta_j, \Phi^{(s)}\_j, \Theta^{(s)}\_j),
-aligned decimals and a note on the sign convention:
+writes the fitted model as a numbered equation with every factor and
+difference multiplied out, followed by the estimates and the diagnostic
+tests as booktabs tables, with the usual symbols (\phi_j, \theta_j,
+\Phi^{(s)}\_j, \Theta^{(s)}\_j), aligned decimals and a note on the sign
+convention. For the model chosen by
+[`auto.dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md)
+above, the equation is
 
 ``` latex
-\begin{tabular}{lrrrrr}
-  \toprule
-  Parameter            & Lag & Estimate  & Std.\ error & $t$ value & $p$-value \\
-  \midrule
-  $\phi_{1}$           & 1   & $0.2674$  & $0.0421$    & $6.35$    & $<0.0001$ \\
-  $\theta_{1}$         & 1   & $-0.3187$ & $0.0413$    & $-7.72$   & $<0.0001$ \\
-  $\Phi^{(24)}_{1}$    & 24  & $0.1497$  & $0.0351$    & $4.26$    & $<0.0001$ \\
-  $\Theta^{(24)}_{1}$  & 24  & $0.7468$  & $0.0242$    & $30.81$   & $<0.0001$ \\
-  $\Theta^{(168)}_{1}$ & 168 & $0.7197$  & $0.0179$    & $40.26$   & $<0.0001$ \\
-  \bottomrule
-\end{tabular}
+% ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] written out in full (dsarima); needs \usepackage{amsmath}
+\begin{equation}
+  \label{eq:dsarima}
+  \begin{split}
+    Z_t ={}& 1.2674\,Z_{t-1} - 0.2674\,Z_{t-2} + 1.1497\,Z_{t-24} - 1.4572\,Z_{t-25} \\
+    &{}+ 0.3075\,Z_{t-26} - 0.1497\,Z_{t-48} + 0.1898\,Z_{t-49} - 0.0400\,Z_{t-50} \\
+    &{}+ Z_{t-168} - 1.2674\,Z_{t-169} + 0.2674\,Z_{t-170} - 1.1497\,Z_{t-192} \\
+    &{}+ 1.4572\,Z_{t-193} - 0.3075\,Z_{t-194} + 0.1497\,Z_{t-216} \\
+    &{}- 0.1898\,Z_{t-217} + 0.0400\,Z_{t-218} \\
+    &{}+ a_t + 0.3187\,a_{t-1} - 0.7468\,a_{t-24} - 0.2380\,a_{t-25} \\
+    &{}- 0.7197\,a_{t-168} - 0.2294\,a_{t-169} + 0.5375\,a_{t-192} \\
+    &{}+ 0.1713\,a_{t-193}
+  \end{split}
+\end{equation}
+where $Z_t = \log Y_t$ and $a_t$ is white noise.
 ```
 
-With `\usepackage{booktabs}` in the preamble and the file read with
-`\input{table}`, pdflatex sets the two tables of this fit as follows:
+With `\usepackage{amsmath}` and `\usepackage{booktabs}` in the preamble
+and the file read with `\input{table}`, pdflatex sets the equation and
+the two tables of this fit as follows:
 
-![The two tables of ds_latex(fit) typeset by pdflatex: the conditional
-least squares estimates with standard errors, t values and p-values, and
-the Ljung-Box and normality tests of the
+![The fitted equation and the two tables of ds_latex(fit) typeset by
+pdflatex: the model written out in full, the conditional least squares
+estimates with standard errors, t values and p-values, and the Ljung-Box
+and normality tests of the
 residuals](reference/figures/README-latex.svg)
 
 ## Complete diagnostic checking
@@ -338,7 +379,7 @@ ds_check(fit2)
 |----|----|
 | Identification | [`ds_identify()`](https://novrisuhermi.github.io/dsarima/reference/ds_identify.md) (summary of the working series and white noise check), [`ds_acf()`](https://novrisuhermi.github.io/dsarima/reference/ds_acf.md) (ACF/PACF with the seasonal lags marked), [`ds_acf_theory()`](https://novrisuhermi.github.io/dsarima/reference/ds_acf_theory.md) (theoretical ACF/PACF with the satellite lags), [`seasonal_strength()`](https://novrisuhermi.github.io/dsarima/reference/seasonal_strength.md) (MSTL strength of each cycle and suggested seasonal differences) |
 | Estimation | [`dsarima()`](https://novrisuhermi.github.io/dsarima/reference/dsarima.md): any number of seasonal periods, subset lags (`ar.lags`, `ma.lags`), regression with seasonal ARIMA errors (`xreg`), log and square-root transformations, conditioning with pre-sample zeros (`"zero"`) or as `arima(method = "CSS")` (`"css"`) |
-| Reports | [`print()`](https://rdrr.io/r/base/print.html), `summary(fit)` in R layout, `summary(fit, style = "classic")` as a classic Box–Jenkins report, `summary(fit, style = "latex")` / [`ds_latex()`](https://novrisuhermi.github.io/dsarima/reference/ds_latex.md) as booktabs tables for manuscripts |
+| Reports | [`print()`](https://rdrr.io/r/base/print.html), `summary(fit)` in R layout, `summary(fit, style = "classic")` as a classic Box–Jenkins report, the fitted model written out in full (`fit$equation`, [`ds_equation()`](https://novrisuhermi.github.io/dsarima/reference/ds_equation.md)), `summary(fit, style = "latex")` / [`ds_latex()`](https://novrisuhermi.github.io/dsarima/reference/ds_latex.md) as a numbered equation and booktabs tables for manuscripts |
 | Graphics | [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html) (ggplot2) for fits (diagnostics or fitted values), forecasts, correlograms and the seasonal decomposition; [`theme_dsarima()`](https://novrisuhermi.github.io/dsarima/reference/theme_dsarima.md) |
 | Tidy output | [`tidy()`](https://generics.r-lib.org/reference/tidy.html), [`glance()`](https://generics.r-lib.org/reference/glance.html) and [`augment()`](https://generics.r-lib.org/reference/augment.html) for fits and [`tidy()`](https://generics.r-lib.org/reference/tidy.html) for forecasts, all returning tibbles |
 | Diagnostic checking | [`ds_check()`](https://novrisuhermi.github.io/dsarima/reference/ds_check.md) (t tests, Ljung–Box tests and normality tests with decisions), [`lb_table()`](https://novrisuhermi.github.io/dsarima/reference/lb_table.md), [`normality_test()`](https://novrisuhermi.github.io/dsarima/reference/normality_test.md) (Jarque–Bera, Shapiro–Wilk, Anderson–Darling), [`overfit()`](https://novrisuhermi.github.io/dsarima/reference/overfit.md), [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html) diagnostics |

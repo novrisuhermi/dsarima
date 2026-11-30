@@ -199,6 +199,12 @@ not slow it down.</p>
   <dt>label</dt>
 <dd><p>a short description such as <code>"ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168]"</code>.</p></dd>
 
+  <dt>equation</dt>
+<dd><p>the fitted model written out in full, with all factors
+    and differences multiplied out, as \(Z_t = c + \sum_j \pi_j Z_{t-j} +
+    a_t + \sum_k \vartheta_k a_{t-k}\);
+    see <code><a href="ds_equation.html">ds_equation</a></code>.</p></dd>
+
 </dl><p>and further components used by the methods.</p>
     </div>
     <div class="section level2">
@@ -301,6 +307,16 @@ Research Society</em>, 54(8), 799-805. <a href="https://doi.org/10.1057/palgrave
 <span class="r-out co"><span class="r-pr">#&gt;</span>                Factor 1:  1 + 0.53362 B**(1)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                Factor 2:  1 - 0.68482 B**(24)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                Factor 3:  1 - 0.73615 B**(168)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  Fitted Model Written Out in Full</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Y[t] = Y[t-1] + Y[t-24] - Y[t-25] + Y[t-168] - Y[t-169] - Y[t-192]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        + Y[t-193]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        + a[t] + 0.53362 a[t-1] - 0.68482 a[t-24] - 0.36543 a[t-25]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        - 0.73615 a[t-168] - 0.39282 a[t-169] + 0.50413 a[t-192]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        + 0.26901 a[t-193]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> where Y[t] is log(elec_vic) and a[t] is white noise with variance</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.0001119344.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>

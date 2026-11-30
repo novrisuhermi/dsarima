@@ -55,6 +55,8 @@
 <li>
 <code>summary(fit, style = "latex")</code>, <code><a href="../reference/ds_latex.html">ds_latex()</a></code> and <code><a href="https://rdrr.io/r/utils/toLatex.html" class="external-link">toLatex()</a></code>: booktabs tables of the estimates and of the diagnostic tests for manuscripts.</li>
 <li>
+<code>fit$equation</code> and <code><a href="../reference/ds_equation.html">ds_equation()</a></code>: the fitted model written out in full, with all factors and differences multiplied out, as one explicit equation whose coefficients carry their own signs (so it does not depend on the R or the Box-Jenkins sign convention of the factors). <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> prints it in both text layouts, and <code><a href="../reference/ds_latex.html">ds_latex()</a></code> writes it as a numbered LaTeX equation (<code>equation = TRUE</code>, needs amsmath).</li>
+<li>
 <code><a href="../reference/ds_check.html">ds_check()</a></code>: complete diagnostic check (t tests of the coefficients, Ljung-Box tests at short and seasonal lags, Jarque-Bera, Shapiro-Wilk and Anderson-Darling normality tests) with decisions; <code><a href="../reference/normality_test.html">normality_test()</a></code>.</li>
 <li>
 <code><a href="../reference/auto_dsarima.html">auto.dsarima()</a></code> (alias of <code><a href="../reference/auto_dsarima.html">auto_dsarima()</a></code>): seasonal differences chosen longest period first, exhaustive order search and unit-root refinement; it recovered the exact model in 117 of 120 simulated series.</li>

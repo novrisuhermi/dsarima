@@ -1,16 +1,17 @@
-# LaTeX tables of a fitted model
+# LaTeX equation and tables of a fitted model
 
-Writes the estimates of a fitted model and, optionally, the diagnostic
-tests of its residuals as LaTeX tables with the rules of the booktabs
-package, ready to be pasted into a manuscript.
-`summary(fit, style = "latex")` and `toLatex(fit)` give the same tables.
+Writes the fitted model as a numbered equation with all factors and
+differences multiplied out, the estimates as a LaTeX table with the
+rules of the booktabs package and, optionally, the diagnostic tests of
+the residuals as a second table, ready to be pasted into a manuscript.
+`summary(fit, style = "latex")` and `toLatex(fit)` give the same output.
 
 ## Usage
 
 ``` r
 ds_latex(object, diagnostics = TRUE, lags = NULL, digits = 4L,
   sign = c("box-jenkins", "R"), caption = NULL, label = "tab:dsarima",
-  file = NULL)
+  file = NULL, equation = TRUE)
 
 # S3 method for class 'dsarima'
 toLatex(object, ...)
@@ -54,7 +55,12 @@ toLatex(object, ...)
 
 - file:
 
-  optional file name; the tables are then also written to it.
+  optional file name; the LaTeX code is then also written to it.
+
+- equation:
+
+  start with the fitted model written out in full as a numbered
+  equation?
 
 - ...:
 
@@ -67,6 +73,16 @@ A character vector of class `"Latex"` with the LaTeX code (it is printed
 line by line); invisibly when `file` is given.
 
 ## Details
+
+The equation (see
+[`ds_equation`](https://novrisuhermi.github.io/dsarima/reference/ds_equation.md))
+is set in an `equation` environment with `split`, so it needs
+`\usepackage{amsmath}`; its label is that of the table with the prefix
+`eq:` instead of `tab:` (`eq:dsarima` by default), and a line after it
+defines the symbols. Its coefficients carry their own signs, so it does
+not depend on `sign`. The lines are broken for a single-column page; for
+a narrower column, use
+`format(fit$equation, style = "latex", width = 18)`.
 
 Parameters are written with the usual symbols: \\\mu\\ for the mean,
 \\\phi_j\\ and \\\theta_j\\ for the non-seasonal coefficients,
@@ -86,6 +102,22 @@ the LaTeX source itself is aligned for easy editing. The tables need
 fit <- dsarima(elec_vic, order = c(1, 1, 1),
                seasonal = list(c(1, 1, 1), c(0, 1, 1)), transform = "log")
 ds_latex(fit)
+#> % ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] written out in full (dsarima); needs \usepackage{amsmath}
+#> \begin{equation}
+#>   \label{eq:dsarima}
+#>   \begin{split}
+#>     Z_t ={}& 1.2674\,Z_{t-1} - 0.2674\,Z_{t-2} + 1.1497\,Z_{t-24} - 1.4572\,Z_{t-25} \\
+#>     &{}+ 0.3075\,Z_{t-26} - 0.1497\,Z_{t-48} + 0.1898\,Z_{t-49} - 0.0400\,Z_{t-50} \\
+#>     &{}+ Z_{t-168} - 1.2674\,Z_{t-169} + 0.2674\,Z_{t-170} - 1.1497\,Z_{t-192} \\
+#>     &{}+ 1.4572\,Z_{t-193} - 0.3075\,Z_{t-194} + 0.1497\,Z_{t-216} \\
+#>     &{}- 0.1898\,Z_{t-217} + 0.0400\,Z_{t-218} \\
+#>     &{}+ a_t + 0.3187\,a_{t-1} - 0.7468\,a_{t-24} - 0.2380\,a_{t-25} \\
+#>     &{}- 0.7197\,a_{t-168} - 0.2294\,a_{t-169} + 0.5375\,a_{t-192} \\
+#>     &{}+ 0.1713\,a_{t-193}
+#>   \end{split}
+#> \end{equation}
+#> where $Z_t = \log Y_t$ and $a_t$ is white noise.
+#> 
 #> % ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168], conditional least squares (dsarima); needs \usepackage{booktabs}
 #> \begin{table}[htbp]
 #>   \centering
@@ -129,7 +161,7 @@ ds_latex(fit)
 #>   \end{tabular}
 #>   \par\smallskip{\footnotesize Skewness $-0.055$, kurtosis $5.022$.\par}
 #> \end{table}
-ds_latex(fit, diagnostics = FALSE, sign = "R", digits = 3)
+ds_latex(fit, equation = FALSE, diagnostics = FALSE, sign = "R", digits = 3)
 #> % ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168], conditional least squares (dsarima); needs \usepackage{booktabs}
 #> \begin{table}[htbp]
 #>   \centering

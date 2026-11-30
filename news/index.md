@@ -14,6 +14,17 @@
   [`ds_latex()`](https://novrisuhermi.github.io/dsarima/reference/ds_latex.md)
   and [`toLatex()`](https://rdrr.io/r/utils/toLatex.html): booktabs
   tables of the estimates and of the diagnostic tests for manuscripts.
+- `fit$equation` and
+  [`ds_equation()`](https://novrisuhermi.github.io/dsarima/reference/ds_equation.md):
+  the fitted model written out in full, with all factors and differences
+  multiplied out, as one explicit equation whose coefficients carry
+  their own signs (so it does not depend on the R or the Box-Jenkins
+  sign convention of the factors).
+  [`summary()`](https://rdrr.io/r/base/summary.html) prints it in both
+  text layouts, and
+  [`ds_latex()`](https://novrisuhermi.github.io/dsarima/reference/ds_latex.md)
+  writes it as a numbered LaTeX equation (`equation = TRUE`, needs
+  amsmath).
 - [`ds_check()`](https://novrisuhermi.github.io/dsarima/reference/ds_check.md):
   complete diagnostic check (t tests of the coefficients, Ljung-Box
   tests at short and seasonal lags, Jarque-Bera, Shapiro-Wilk and

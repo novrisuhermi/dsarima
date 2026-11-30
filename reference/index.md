@@ -10,9 +10,13 @@ LaTeX tables.
   squares
 - [`summary(`*`<dsarima>`*`)`](https://novrisuhermi.github.io/dsarima/reference/summary.dsarima.md)
   : Summarise a fitted double seasonal ARIMA model
+- [`ds_equation()`](https://novrisuhermi.github.io/dsarima/reference/ds_equation.md)
+  [`format(`*`<ds_equation>`*`)`](https://novrisuhermi.github.io/dsarima/reference/ds_equation.md)
+  [`print(`*`<ds_equation>`*`)`](https://novrisuhermi.github.io/dsarima/reference/ds_equation.md)
+  : The fitted model as an explicit equation
 - [`ds_latex()`](https://novrisuhermi.github.io/dsarima/reference/ds_latex.md)
   [`toLatex(`*`<dsarima>`*`)`](https://novrisuhermi.github.io/dsarima/reference/ds_latex.md)
-  : LaTeX tables of a fitted model
+  : LaTeX equation and tables of a fitted model
 - [`residuals(`*`<dsarima>`*`)`](https://novrisuhermi.github.io/dsarima/reference/residuals.dsarima.md)
   [`fitted(`*`<dsarima>`*`)`](https://novrisuhermi.github.io/dsarima/reference/residuals.dsarima.md)
   : Residuals and fitted values of a double seasonal ARIMA fit
