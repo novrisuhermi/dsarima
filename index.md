@@ -1,4 +1,4 @@
-# dsarima ![](https://img.shields.io/badge/R-package-276DC3)
+# dsarima
 
 [![R-CMD-check](https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/novrisuhermi/dsarima/actions/workflows/pkgdown.yaml/badge.svg)](https://novrisuhermi.github.io/dsarima/)
@@ -12,8 +12,11 @@ classical Box–Jenkins model for series with a daily cycle inside a
 weekly one, such as hourly electricity demand, call arrivals or
 pedestrian counts:
 
-\phi_p(B)\\\Phi\_{P_1}(B^{s_1})\\\Omega\_{P_2}(B^{s_2})\\(1-B)^{d}(1-B^{s_1})^{D_1}(1-B^{s_2})^{D_2}\\Y_t
-= \theta_q(B)\\\Theta\_{Q_1}(B^{s_1})\\\Psi\_{Q_2}(B^{s_2})\\a_t
+\begin{aligned}
+&\phi_p(B)\\\Phi\_{P_1}(B^{s_1})\\\Omega\_{P_2}(B^{s_2})\\\nabla^{d}\\\nabla\_{s_1}^{D_1}\\\nabla\_{s_2}^{D_2}\\Y_t
+\\ &\qquad =
+\theta_q(B)\\\Theta\_{Q_1}(B^{s_1})\\\Psi\_{Q_2}(B^{s_2})\\a_t , \qquad
+\nabla = 1 - B,\quad \nabla_s = 1 - B^{s} \end{aligned}
 
 [`stats::arima()`](https://rdrr.io/r/stats/arima.html),
 `forecast::Arima()` and `fable::ARIMA()` accept one seasonal period
@@ -220,6 +223,76 @@ head(tidy(fc), 4)
     3 2014-09-08 02:00:00     3 3532. 0.0267     3413.     3655.     3352.     3721.
     4 2014-09-08 03:00:00     4 3413. 0.0325     3274.     3558.     3202.     3637.
 
+## Automatic modelling with `auto.dsarima()`
+
+[`auto.dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md)
+(also
+[`auto_dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md))
+chooses the seasonal and regular differences, fits all 144 combinations
+of p, q \le 2 and P_1, Q_1, P_2, Q_2 \le 1 with the same residuals,
+keeps the stationary and invertible model with the smallest SBC, and
+adds a difference when an autoregressive factor is close to a unit root:
+
+``` r
+
+fit <- auto.dsarima(elec_vic, transform = "log")
+```
+
+In a simulation study with six known double seasonal models (20 series
+of twelve weeks of hourly data each), it recovered:
+
+|  | True model | Exact model | Differences | RMSE ratio (auto / true) |
+|----|----|----|----|----|
+| M1 | `ARIMA(1,0,0)(1,0,0)[24](1,0,0)[168]` | 19/20 | 20/20 | 1.001 |
+| M2 | `ARIMA(0,0,1)(0,0,1)[24](0,0,1)[168]` | 19/20 | 20/20 | 1.000 |
+| M3 | `ARIMA(1,0,0)(0,0,1)[24](1,0,0)[168]` | 20/20 | 20/20 | 1.000 |
+| M4 | `ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168]` | 20/20 | 20/20 | 1.000 |
+| M5 | `ARIMA(1,0,0)(0,1,1)[24](0,1,1)[168]` | 20/20 | 20/20 | 1.000 |
+| M6 | `ARIMA(1,0,1)(1,0,0)[24](0,1,1)[168]` | 19/20 | 20/20 | 1.000 |
+| **All** |  | **117/120** | **120/120** | **1.000** |
+
+The forecasts of the selected models were as accurate as those of the
+true models, and one search took about 3 seconds per series on a single
+core. Details are in the article [Automatic
+modelling](https://novrisuhermi.github.io/dsarima/articles/auto-dsarima.html).
+
+## Complete diagnostic checking
+
+[`ds_check()`](https://novrisuhermi.github.io/dsarima/reference/ds_check.md)
+gives the t tests of all coefficients, Ljung–Box tests at the short and
+seasonal lags and three normality tests, each with its decision:
+
+``` r
+
+ds_check(fit2)
+```
+
+    Diagnostic check of ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] for elec_vic (alpha = 0.05)
+
+    1. Significance of the coefficients (t tests, 1818 degrees of freedom)
+         term estimate std.error t.value p.value    decision
+          ar1   0.2674   0.04209   6.354  <1e-04 significant
+          ma1   0.3187   0.04126   7.724  <1e-04 significant
+      sar24_1   0.1497   0.03513   4.263  <1e-04 significant
+      sma24_1  -0.7468   0.02424 -30.805  <1e-04 significant
+     sma168_1  -0.7197   0.01787 -40.263  <1e-04 significant
+
+    2. Ljung-Box tests of the residuals (H0: no autocorrelation up to the lag)
+     lag statistic  df p.value       decision
+      12     56.60   7  <1e-04 autocorrelated
+      24     78.37  19  <1e-04 autocorrelated
+      48    129.94  43  <1e-04 autocorrelated
+     168    310.99 163  <1e-04 autocorrelated
+     336    493.49 331  <1e-04 autocorrelated
+
+    3. Normality of the residuals (H0: normal distribution)
+                 test statistic p.value   decision                            note
+          Jarque-Bera  311.6255  <1e-04 not normal skewness -0.055, kurtosis 5.022
+         Shapiro-Wilk    0.9792  <1e-04 not normal
+     Anderson-Darling    7.7787  <1e-04 not normal
+
+    All ARMA coefficients significant: yes | residuals white noise at all lags: no | residuals normal (Jarque-Bera): no
+
 ## Features
 
 | Step | Functions |
@@ -229,8 +302,8 @@ head(tidy(fc), 4)
 | Reports | [`print()`](https://rdrr.io/r/base/print.html), `summary(fit)` in R layout, `summary(fit, style = "classic")` as a classic Box–Jenkins report |
 | Graphics | [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html) (ggplot2) for fits (diagnostics or fitted values), forecasts, correlograms and the seasonal decomposition; [`theme_dsarima()`](https://novrisuhermi.github.io/dsarima/reference/theme_dsarima.md) |
 | Tidy output | [`tidy()`](https://generics.r-lib.org/reference/tidy.html), [`glance()`](https://generics.r-lib.org/reference/glance.html) and [`augment()`](https://generics.r-lib.org/reference/augment.html) for fits and [`tidy()`](https://generics.r-lib.org/reference/tidy.html) for forecasts, all returning tibbles |
-| Diagnostic checking | [`lb_table()`](https://novrisuhermi.github.io/dsarima/reference/lb_table.md) (Ljung–Box at chosen lags, including the seasonal lags), [`overfit()`](https://novrisuhermi.github.io/dsarima/reference/overfit.md), [`plot()`](https://rdrr.io/r/graphics/plot.default.html) (residual diagnostics) |
-| Order selection | [`ds_grid()`](https://novrisuhermi.github.io/dsarima/reference/ds_grid.md) (all combinations, comparable criteria), [`auto_dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md) (differences from seasonal strength and the Phillips–Perron test, orders by SBC/AIC/AICc) |
+| Diagnostic checking | [`ds_check()`](https://novrisuhermi.github.io/dsarima/reference/ds_check.md) (t tests, Ljung–Box tests and normality tests with decisions), [`lb_table()`](https://novrisuhermi.github.io/dsarima/reference/lb_table.md), [`normality_test()`](https://novrisuhermi.github.io/dsarima/reference/normality_test.md) (Jarque–Bera, Shapiro–Wilk, Anderson–Darling), [`overfit()`](https://novrisuhermi.github.io/dsarima/reference/overfit.md), [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html) diagnostics |
+| Automatic modelling | [`auto.dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md) / [`auto_dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md) (differences, exhaustive order search, unit-root refinement), [`ds_grid()`](https://novrisuhermi.github.io/dsarima/reference/ds_grid.md) (all combinations with comparable criteria) |
 | Forecasting | [`predict()`](https://rdrr.io/r/stats/predict.html), [`forecast()`](https://generics.r-lib.org/reference/forecast.html) with prediction intervals |
 | Simulation | [`dsarima_sim()`](https://novrisuhermi.github.io/dsarima/reference/dsarima_sim.md), [`simulate()`](https://rdrr.io/r/stats/simulate.html) |
 
@@ -269,6 +342,8 @@ create the data are in `data-raw/`.
   `stats::arima(method = "CSS")` estimates and forecast standard errors.
 - The analytic Jacobian is checked against numerical derivatives, and
   the simulated series in `dssim` are recovered.
+- [`auto.dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md)
+  identifies the exact model in 117 of 120 simulated series (see above).
 - The test suite runs in `R CMD check` on Linux, macOS and Windows
   through GitHub Actions.
 

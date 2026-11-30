@@ -5,6 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>dsarima: Double Seasonal ARIMA Models by Conditional Least Squares • dsarima</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" sizes="any" href="favicon.ico">
+<link rel="manifest" href="site.webmanifest">
 <!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="katex-auto.js"></script><script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
@@ -14,6 +19,7 @@
 <meta property="og:title" content="dsarima: Double Seasonal ARIMA Models by Conditional Least Squares">
 <meta name="description" content="Box-Jenkins modelling of time series with two or more nested seasonal cycles, such as hourly data with a daily and a weekly cycle, with multiplicative seasonal ARIMA models (Taylor, 2003) &lt;doi:10.1057/palgrave.jors.2601589&gt;. Parameters are estimated by conditional least squares: the residual recursion and its exact Jacobian are computed in compiled code over the non-zero lags only and minimised by the Levenberg-Marquardt algorithm, so that models with seasonal periods of several hundred observations are fitted in milliseconds. Results can be printed as a classic Box-Jenkins report with t tests, AIC and SBC, correlations of the estimates and residual autocorrelation checks. The package also provides identification tools (sample and theoretical autocorrelations at the seasonal and satellite lags, seasonal strength from a multiple seasonal decomposition), exhaustive order selection, overfitting checks, Ljung-Box tables, regression with seasonal ARIMA errors, subset models, forecasting with prediction intervals, simulation, ggplot2 graphics, tidy summaries and example data sets with daily and weekly seasonality.">
 <meta property="og:description" content="Box-Jenkins modelling of time series with two or more nested seasonal cycles, such as hourly data with a daily and a weekly cycle, with multiplicative seasonal ARIMA models (Taylor, 2003) &lt;doi:10.1057/palgrave.jors.2601589&gt;. Parameters are estimated by conditional least squares: the residual recursion and its exact Jacobian are computed in compiled code over the non-zero lags only and minimised by the Levenberg-Marquardt algorithm, so that models with seasonal periods of several hundred observations are fitted in milliseconds. Results can be printed as a classic Box-Jenkins report with t tests, AIC and SBC, correlations of the estimates and residual autocorrelation checks. The package also provides identification tools (sample and theoretical autocorrelations at the seasonal and satellite lags, seasonal strength from a multiple seasonal decomposition), exhaustive order selection, overfitting checks, Ljung-Box tables, regression with seasonal ARIMA errors, subset models, forecasting with prediction intervals, simulation, ggplot2 graphics, tidy summaries and example data sets with daily and weekly seasonality.">
+<meta property="og:image" content="https://novrisuhermi.github.io/dsarima/logo.svg">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -41,6 +47,9 @@
     <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
     <li><a class="dropdown-item" href="articles/theory.html">The double seasonal ARIMA model</a></li>
     <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Automatic modelling</h6></li>
+    <li><a class="dropdown-item" href="articles/auto-dsarima.html">Automatic modelling with auto.dsarima</a></li>
+    <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Applications</h6></li>
     <li><a class="dropdown-item" href="articles/case-studies.html">Case studies</a></li>
     <li><a class="dropdown-item" href="articles/validation.html">Validation</a></li>
@@ -61,12 +70,20 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="dsarima-">dsarima <img src="https://img.shields.io/badge/R-package-276DC3" align="right"><a class="anchor" aria-label="anchor" href="#dsarima-"></a>
-</h1></div>
+<div class="page-header">
+<img src="logo.svg" class="logo" alt=""><h1 id="dsarima-">dsarima <a class="anchor" aria-label="anchor" href="#dsarima-"></a>
+</h1>
+</div>
 <p><a href="https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://novrisuhermi.github.io/dsarima/"><img src="https://github.com/novrisuhermi/dsarima/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a> <a href="https://www.gnu.org/licenses/gpl-3.0" class="external-link"><img src="https://img.shields.io/badge/license-GPL--3-blue.svg" alt="License: GPL-3"></a></p>
 <p><strong>Documentation:</strong> <a href="https://novrisuhermi.github.io/dsarima/" class="uri">https://novrisuhermi.github.io/dsarima/</a></p>
 <p><strong>dsarima</strong> fits double (and multiple) seasonal ARIMA models, the classical Box–Jenkins model for series with a daily cycle inside a weekly one, such as hourly electricity demand, call arrivals or pedestrian counts:</p>
-<p><span class="math display">\phi_p(B)\,\Phi_{P_1}(B^{s_1})\,\Omega_{P_2}(B^{s_2})\,(1-B)^{d}(1-B^{s_1})^{D_1}(1-B^{s_2})^{D_2}\,Y_t = \theta_q(B)\,\Theta_{Q_1}(B^{s_1})\,\Psi_{Q_2}(B^{s_2})\,a_t</span></p>
+<p><span class="math display">
+\begin{aligned}
+&amp;\phi_p(B)\,\Phi_{P_1}(B^{s_1})\,\Omega_{P_2}(B^{s_2})\;\nabla^{d}\,\nabla_{s_1}^{D_1}\,\nabla_{s_2}^{D_2}\,Y_t \\
+&amp;\qquad = \theta_q(B)\,\Theta_{Q_1}(B^{s_1})\,\Psi_{Q_2}(B^{s_2})\,a_t ,
+\qquad \nabla = 1 - B,\quad \nabla_s = 1 - B^{s}
+\end{aligned}
+</span></p>
 <p><code><a href="https://rdrr.io/r/stats/arima.html" class="external-link">stats::arima()</a></code>, <code>forecast::Arima()</code> and <code>fable::ARIMA()</code> accept one seasonal period only, and their exact likelihood needs a state vector of about <span class="math inline">p + P_1 s_1 + P_2 s_2</span> elements (194 for hourly data). <strong>dsarima</strong> estimates the model by <strong>conditional least squares</strong> instead: the residual recursion and its <strong>exact Jacobian are computed in C++ (Rcpp) over the non-zero lags only</strong>, and the sum of squares is minimised by the Levenberg–Marquardt algorithm. A double seasonal model for twelve weeks of hourly data is fitted in a few milliseconds, so a complete Box–Jenkins workflow — identification, estimation, diagnostic checking, order selection and forecasting — runs interactively.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -213,6 +230,108 @@ MA3,1       -0.002   -0.156    1.000
 4 2014-09-08 03:00:00     4 3413. 0.0325     3274.     3558.     3202.     3637.</code></pre>
 </div>
 <div class="section level2">
+<h2 id="automatic-modelling-with-autodsarima">Automatic modelling with <code>auto.dsarima()</code>
+<a class="anchor" aria-label="anchor" href="#automatic-modelling-with-autodsarima"></a>
+</h2>
+<p><code><a href="reference/auto_dsarima.html">auto.dsarima()</a></code> (also <code><a href="reference/auto_dsarima.html">auto_dsarima()</a></code>) chooses the seasonal and regular differences, fits all 144 combinations of <span class="math inline">p, q \le 2</span> and <span class="math inline">P_1, Q_1, P_2, Q_2 \le 1</span> with the same residuals, keeps the stationary and invertible model with the smallest SBC, and adds a difference when an autoregressive factor is close to a unit root:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/auto_dsarima.html">auto.dsarima</a></span><span class="op">(</span><span class="va">elec_vic</span>, transform <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span></span></code></pre></div>
+<p>In a simulation study with six known double seasonal models (20 series of twelve weeks of hourly data each), it recovered:</p>
+<table class="table">
+<thead><tr>
+<th></th>
+<th>True model</th>
+<th>Exact model</th>
+<th>Differences</th>
+<th>RMSE ratio (auto / true)</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td><code>ARIMA(1,0,0)(1,0,0)[24](1,0,0)[168]</code></td>
+<td>19/20</td>
+<td>20/20</td>
+<td>1.001</td>
+</tr>
+<tr>
+<td>M2</td>
+<td><code>ARIMA(0,0,1)(0,0,1)[24](0,0,1)[168]</code></td>
+<td>19/20</td>
+<td>20/20</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>M3</td>
+<td><code>ARIMA(1,0,0)(0,0,1)[24](1,0,0)[168]</code></td>
+<td>20/20</td>
+<td>20/20</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>M4</td>
+<td><code>ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168]</code></td>
+<td>20/20</td>
+<td>20/20</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>M5</td>
+<td><code>ARIMA(1,0,0)(0,1,1)[24](0,1,1)[168]</code></td>
+<td>20/20</td>
+<td>20/20</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>M6</td>
+<td><code>ARIMA(1,0,1)(1,0,0)[24](0,1,1)[168]</code></td>
+<td>19/20</td>
+<td>20/20</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td><strong>All</strong></td>
+<td></td>
+<td><strong>117/120</strong></td>
+<td><strong>120/120</strong></td>
+<td><strong>1.000</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The forecasts of the selected models were as accurate as those of the true models, and one search took about 3 seconds per series on a single core. Details are in the article <a href="https://novrisuhermi.github.io/dsarima/articles/auto-dsarima.html">Automatic modelling</a>.</p>
+</div>
+<div class="section level2">
+<h2 id="complete-diagnostic-checking">Complete diagnostic checking<a class="anchor" aria-label="anchor" href="#complete-diagnostic-checking"></a>
+</h2>
+<p><code><a href="reference/ds_check.html">ds_check()</a></code> gives the t tests of all coefficients, Ljung–Box tests at the short and seasonal lags and three normality tests, each with its decision:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/ds_check.html">ds_check</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span></span></code></pre></div>
+<pre><code>Diagnostic check of ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] for elec_vic (alpha = 0.05)
+
+1. Significance of the coefficients (t tests, 1818 degrees of freedom)
+     term estimate std.error t.value p.value    decision
+      ar1   0.2674   0.04209   6.354  &lt;1e-04 significant
+      ma1   0.3187   0.04126   7.724  &lt;1e-04 significant
+  sar24_1   0.1497   0.03513   4.263  &lt;1e-04 significant
+  sma24_1  -0.7468   0.02424 -30.805  &lt;1e-04 significant
+ sma168_1  -0.7197   0.01787 -40.263  &lt;1e-04 significant
+
+2. Ljung-Box tests of the residuals (H0: no autocorrelation up to the lag)
+ lag statistic  df p.value       decision
+  12     56.60   7  &lt;1e-04 autocorrelated
+  24     78.37  19  &lt;1e-04 autocorrelated
+  48    129.94  43  &lt;1e-04 autocorrelated
+ 168    310.99 163  &lt;1e-04 autocorrelated
+ 336    493.49 331  &lt;1e-04 autocorrelated
+
+3. Normality of the residuals (H0: normal distribution)
+             test statistic p.value   decision                            note
+      Jarque-Bera  311.6255  &lt;1e-04 not normal skewness -0.055, kurtosis 5.022
+     Shapiro-Wilk    0.9792  &lt;1e-04 not normal
+ Anderson-Darling    7.7787  &lt;1e-04 not normal
+
+All ARMA coefficients significant: yes | residuals white noise at all lags: no | residuals normal (Jarque-Bera): no</code></pre>
+</div>
+<div class="section level2">
 <h2 id="features">Features<a class="anchor" aria-label="anchor" href="#features"></a>
 </h2>
 <table class="table">
@@ -254,12 +373,12 @@ MA3,1       -0.002   -0.156    1.000
 <tr>
 <td>Diagnostic checking</td>
 <td>
-<code><a href="reference/lb_table.html">lb_table()</a></code> (Ljung–Box at chosen lags, including the seasonal lags), <code><a href="reference/overfit.html">overfit()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> (residual diagnostics)</td>
+<code><a href="reference/ds_check.html">ds_check()</a></code> (t tests, Ljung–Box tests and normality tests with decisions), <code><a href="reference/lb_table.html">lb_table()</a></code>, <code><a href="reference/normality_test.html">normality_test()</a></code> (Jarque–Bera, Shapiro–Wilk, Anderson–Darling), <code><a href="reference/overfit.html">overfit()</a></code>, <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> diagnostics</td>
 </tr>
 <tr>
-<td>Order selection</td>
+<td>Automatic modelling</td>
 <td>
-<code><a href="reference/ds_grid.html">ds_grid()</a></code> (all combinations, comparable criteria), <code><a href="reference/auto_dsarima.html">auto_dsarima()</a></code> (differences from seasonal strength and the Phillips–Perron test, orders by SBC/AIC/AICc)</td>
+<code><a href="reference/auto_dsarima.html">auto.dsarima()</a></code> / <code><a href="reference/auto_dsarima.html">auto_dsarima()</a></code> (differences, exhaustive order search, unit-root refinement), <code><a href="reference/ds_grid.html">ds_grid()</a></code> (all combinations with comparable criteria)</td>
 </tr>
 <tr>
 <td>Forecasting</td>
@@ -401,6 +520,8 @@ MA3,1       -0.002   -0.156    1.000
 <ul>
 <li>For one seasonal period, <code>conditioning = "css"</code> reproduces <code>stats::arima(method = "CSS")</code> estimates and forecast standard errors.</li>
 <li>The analytic Jacobian is checked against numerical derivatives, and the simulated series in <code>dssim</code> are recovered.</li>
+<li>
+<code><a href="reference/auto_dsarima.html">auto.dsarima()</a></code> identifies the exact model in 117 of 120 simulated series (see above).</li>
 <li>The test suite runs in <code>R CMD check</code> on Linux, macOS and Windows through GitHub Actions.</li>
 </ul>
 </div>
@@ -426,7 +547,7 @@ MA3,1       -0.002   -0.156    1.000
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"dsarima"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

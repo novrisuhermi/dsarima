@@ -3,18 +3,32 @@
 dsarima fits **double seasonal ARIMA models**, the Box–Jenkins model for
 series with a daily cycle inside a weekly one, such as hourly
 electricity demand, call arrivals or pedestrian counts. With s_1
-observations per day and s_2 per week, the model multiplies one seasonal
-factor for each period:
+observations per day, s_2 per week and the differencing operators \nabla
+= 1 - B and \nabla_s = 1 - B^{s}, the model is
 
-\phi_p(B)\\\Phi\_{P_1}(B^{s_1})\\\Omega\_{P_2}(B^{s_2})\\(1-B)^{d}(1-B^{s_1})^{D_1}(1-B^{s_2})^{D_2}\\Y_t
-= \theta_q(B)\\\Theta\_{Q_1}(B^{s_1})\\\Psi\_{Q_2}(B^{s_2})\\a_t .
+\begin{aligned}
+&\phi_p(B)\\\Phi\_{P_1}(B^{s_1})\\\Omega\_{P_2}(B^{s_2})\\
+\nabla^{d}\\\nabla\_{s_1}^{D_1}\\\nabla\_{s_2}^{D_2}\\Y_t \\ &\qquad =
+\theta_q(B)\\\Theta\_{Q_1}(B^{s_1})\\\Psi\_{Q_2}(B^{s_2})\\a_t ,
+\end{aligned}
+
+with one autoregressive and one moving average factor for each period:
+
+\begin{aligned} \phi_p(B) &= 1 - \phi_1 B - \cdots - \phi_p B^{p}, &
+\theta_q(B) &= 1 + \theta_1 B + \cdots + \theta_q B^{q}, \\
+\Phi\_{P_1}(B^{s_1}) &= 1 - \Phi_1 B^{s_1} - \cdots, &
+\Theta\_{Q_1}(B^{s_1}) &= 1 + \Theta_1 B^{s_1} + \cdots, \\
+\Omega\_{P_2}(B^{s_2}) &= 1 - \Omega_1 B^{s_2} - \cdots, &
+\Psi\_{Q_2}(B^{s_2}) &= 1 + \Psi_1 B^{s_2} + \cdots . \end{aligned}
 
 The parameters are estimated by conditional least squares, with the
 residual recursion and its exact Jacobian computed in C++, so a model
 for twelve weeks of hourly data is fitted in milliseconds. This vignette
-walks through a complete analysis; the article *The double seasonal
-ARIMA model* on the [package
-website](https://novrisuhermi.github.io/dsarima/) explains the method.
+walks through a complete Box–Jenkins analysis; the articles on the
+[package website](https://novrisuhermi.github.io/dsarima/) explain the
+method and show how well
+[`auto.dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md)
+finds the right model.
 
 ## Installation
 
@@ -84,8 +98,8 @@ autoplot(idf)
 ![](dsarima_files/figure-html/identify-1.png)
 
 The spikes at lags 1, 24 and 168 with their neighbours are the signature
-of the double seasonal airline model. Its theoretical autocorrelations
-show the same “satellite” lags:
+of the double seasonal airline model, whose theoretical autocorrelations
+have the same “satellite” lags:
 
 ``` r
 
@@ -116,10 +130,10 @@ fit
 #> 1823 residuals; 193 observations used for differencing and conditioning
 ```
 
-The classic Box–Jenkins report adds t tests, the correlations of the
-estimates, an autocorrelation check of the residuals and the estimated
-factors (moving average coefficients follow the Box–Jenkins sign
-convention 1 - \theta_1 B):
+The classic Box–Jenkins report adds the t tests, the correlations of the
+estimates, the Ljung–Box check of the residuals, the normality tests and
+the estimated factors (moving average coefficients follow the
+Box–Jenkins sign convention 1 - \theta_1 B):
 
 ``` r
 
@@ -159,6 +173,13 @@ summary(fit, style = "classic")
 #>     42     197.49    39    <.0001     0.035   0.058  -0.018   0.031  -0.010   0.026
 #>     48     227.32    45    <.0001    -0.024  -0.059   0.010  -0.044  -0.064  -0.075
 #> 
+#>                          Normality Tests of Residuals
+#> 
+#> Test                      Statistic  Pr > Stat   
+#> Jarque-Bera                274.3100     <.0001   skewness -0.003, kurtosis 4.900
+#> Shapiro-Wilk                 0.9805     <.0001   
+#> Anderson-Darling             7.2703     <.0001   
+#> 
 #>                          Model for variable elec_vic
 #> 
 #>                             Period(s) of Differencing       1,24,168
@@ -174,14 +195,46 @@ summary(fit, style = "classic")
 
 ## Diagnostic checking
 
+[`ds_check()`](https://novrisuhermi.github.io/dsarima/reference/ds_check.md)
+collects the three groups of tests with a decision for each: t tests of
+the coefficients, Ljung–Box tests at the short and the seasonal lags,
+and the Jarque–Bera, Shapiro–Wilk and Anderson–Darling tests of
+normality.
+
 ``` r
 
-lb_table(fit, lags = c(24, 48, 168, 336))[, 1:4]
-#>   lag statistic  df      p.value
-#> 1  24  165.5295  21 1.875547e-24
-#> 2  48  227.3216  45 3.517926e-26
-#> 3 168  444.4954 165 1.672935e-27
-#> 4 336  635.4218 333 3.791032e-21
+ds_check(fit)
+#> Diagnostic check of ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168] for elec_vic (alpha = 0.05)
+#> 
+#> 1. Significance of the coefficients (t tests, 1820 degrees of freedom)
+#>      term estimate std.error t.value p.value    decision
+#>       ma1   0.5336   0.01983   26.91  <1e-04 significant
+#>   sma24_1  -0.6848   0.01751  -39.10  <1e-04 significant
+#>  sma168_1  -0.7362   0.01731  -42.53  <1e-04 significant
+#> 
+#> 2. Ljung-Box tests of the residuals (H0: no autocorrelation up to the lag)
+#>  lag statistic  df p.value       decision
+#>   12     124.9   9  <1e-04 autocorrelated
+#>   24     165.5  21  <1e-04 autocorrelated
+#>   48     227.3  45  <1e-04 autocorrelated
+#>  168     444.5 165  <1e-04 autocorrelated
+#>  336     635.4 333  <1e-04 autocorrelated
+#> 
+#> 3. Normality of the residuals (H0: normal distribution)
+#>              test statistic p.value   decision                            note
+#>       Jarque-Bera  274.3100  <1e-04 not normal skewness -0.003, kurtosis 4.900
+#>      Shapiro-Wilk    0.9805  <1e-04 not normal                                
+#>  Anderson-Darling    7.2703  <1e-04 not normal                                
+#> 
+#> All ARMA coefficients significant: yes | residuals white noise at all lags: no | residuals normal (Jarque-Bera): no
+```
+
+The residuals are still autocorrelated.
+[`overfit()`](https://novrisuhermi.github.io/dsarima/reference/overfit.md)
+adds one term to each of the six factors in turn:
+
+``` r
+
 overfit(fit)[, c("added", "estimate", "t.value", "p.value", "dSBC")]
 #>                added     estimate    t.value      p.value       dSBC
 #> 1            AR: ar1  0.279671998  6.8126093 1.298409e-11 -30.053616
@@ -195,18 +248,33 @@ overfit(fit)[, c("added", "estimate", "t.value", "p.value", "dSBC")]
 The extra non-seasonal and daily terms are significant and lower SBC,
 the weekly ones are not, so the model can be extended.
 
-## Order selection
+## Automatic modelling
 
-A fit takes milliseconds, so every combination of p, q \le 2 and P_1,
-Q_1, P_2, Q_2 \le 1 (144 models) can be compared with the same
-residuals:
+[`auto.dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md)
+(also available as
+[`auto_dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md))
+chooses the differences and searches all 3 \times 3 \times 2^4 = 144
+combinations of the orders in a few seconds:
 
 ``` r
 
-system.time(g <- ds_grid(elec_vic, d = 1, D = c(1, 1), transform = "log"))
+system.time(fit2 <- auto.dsarima(elec_vic, transform = "log"))
 #>    user  system elapsed 
-#>  13.529   0.004   4.386
-head(g[, c("model", "k", "SBC", "n.insig", "LB.p")])
+#>   9.054   0.005   9.063
+fit2
+#> ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] on the log scale
+#> Series: elec_vic
+#> Method: conditional least squares (pre-sample values set to zero)
+#> 
+#> Coefficients:
+#>          ar1     ma1  sar24_1  sma24_1  sma168_1
+#>       0.2674  0.3187   0.1497  -0.7468   -0.7197
+#> s.e.  0.0421  0.0413   0.0351   0.0242    0.0179
+#> 
+#> sigma^2 = 0.00010848,  conditional log likelihood = 5736.83
+#> AIC = -11461.66   AICc = -11461.62   BIC = -11428.61
+#> 1823 residuals; 193 observations used for differencing and conditioning
+head(fit2$selection[, c("model", "k", "SBC", "n.insig", "LB.p")])
 #>                                 model k       SBC n.insig         LB.p
 #> 1 ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] 5 -11436.12       0 2.540457e-11
 #> 2 ARIMA(2,1,0)(1,1,1)[24](0,1,1)[168] 5 -11433.14       0 2.556622e-12
@@ -216,15 +284,16 @@ head(g[, c("model", "k", "SBC", "n.insig", "LB.p")])
 #> 6 ARIMA(1,1,1)(1,1,1)[24](1,1,1)[168] 6 -11428.64       1 1.835221e-11
 ```
 
-[`auto_dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md)
-also chooses the differences, from the seasonal strength and the
-Phillips–Perron test. Here we keep the differences of the airline model
-and take the best model of the grid:
+In a simulation study with six known models,
+[`auto.dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md)
+recovered the exact model in 117 of 120 series; see the article
+*Automatic modelling* on the website.
 
 ``` r
 
-fit2 <- dsarima(elec_vic, order = c(1, 1, 1), seasonal = list(c(1, 1, 1), c(0, 1, 1)),
-                transform = "log")
+ds_check(fit2)$verdict
+#> all_significant     white_noise          normal 
+#>            TRUE           FALSE           FALSE
 tidy(fit2)
 #> # A tibble: 5 × 5
 #>   term     estimate std.error statistic   p.value
@@ -234,23 +303,17 @@ tidy(fit2)
 #> 3 sar24_1     0.150    0.0351      4.26 2.12e-  5
 #> 4 sma24_1    -0.747    0.0242    -30.8  4.92e-168
 #> 5 sma168_1   -0.720    0.0179    -40.3  5.94e-254
-glance(fit2)
-#> # A tibble: 1 × 13
-#>   model    transform  sigma2 logLik     AIC    AICc     BIC     SBC  nobs n.cond
-#>   <chr>    <chr>       <dbl>  <dbl>   <dbl>   <dbl>   <dbl>   <dbl> <int>  <int>
-#> 1 ARIMA(1… log       1.08e-4  5737. -11462. -11462. -11429. -11436.  1823    193
-#> # ℹ 3 more variables: iterations <int>, converged <lgl>, time <dbl>
 autoplot(fit2)
 ```
 
-![](dsarima_files/figure-html/best-1.png)
+![](dsarima_files/figure-html/check2-1.png)
 
 ## Forecasting
 
 Forecasts follow from the difference equation, and their standard errors
 from the \psi-weights of the full model, \mathrm{SE}\_h =
-\hat\sigma_a\sqrt{\sum\_{j\<h}\psi_j^2}; on the log scale the forecasts
-and the interval limits are transformed back.
+\hat\sigma_a\big(\sum\_{j\<h}\psi_j^2\big)^{1/2}; on the log scale the
+forecasts and the interval limits are transformed back.
 
 ``` r
 

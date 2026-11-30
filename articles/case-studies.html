@@ -5,6 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Case studies • dsarima</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="icon" sizes="any" href="../favicon.ico">
+<link rel="manifest" href="../site.webmanifest">
 <!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
@@ -39,6 +44,9 @@
     <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
     <li><a class="dropdown-item" href="../articles/theory.html">The double seasonal ARIMA model</a></li>
     <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Automatic modelling</h6></li>
+    <li><a class="dropdown-item" href="../articles/auto-dsarima.html">Automatic modelling with auto.dsarima</a></li>
+    <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Applications</h6></li>
     <li><a class="dropdown-item" href="../articles/case-studies.html">Case studies</a></li>
     <li><a class="dropdown-item" href="../articles/validation.html">Validation</a></li>
@@ -63,8 +71,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-
-      <h1>Case studies</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>Case studies</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/novrisuhermi/dsarima/blob/main/vignettes/articles/case-studies.Rmd" class="external-link"><code>vignettes/articles/case-studies.Rmd</code></a></small>
@@ -96,12 +103,12 @@ with the seasonal naive forecast (the value one week earlier).</p>
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">holdout</span><span class="op">(</span><span class="va">elec_taylor</span>, <span class="fl">336</span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/auto_dsarima.html">auto_dsarima</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">train</span>, max.p <span class="op">=</span> <span class="fl">1</span>, max.q <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">fit</span><span class="op">$</span><span class="va">label</span></span>
-<span><span class="co">#&gt; [1] "ARIMA(1,0,1)(0,1,1)[48](0,1,1)[336]"</span></span>
+<span><span class="co">#&gt; [1] "ARIMA(0,1,0)(0,1,1)[48](0,1,1)[336]"</span></span>
 <span><span class="va">fc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/forecast.html" class="external-link">forecast</a></span><span class="op">(</span><span class="va">fit</span>, h <span class="op">=</span> <span class="fl">336</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>dsarima <span class="op">=</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">test</span> <span class="op">-</span> <span class="va">fc</span><span class="op">$</span><span class="va">mean</span><span class="op">)</span>,</span>
 <span>  seasonal_naive <span class="op">=</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">test</span> <span class="op">-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">train</span><span class="op">)</span>, <span class="fl">336</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        dsarima seasonal_naive </span></span>
-<span><span class="co">#&gt;       483.6746       488.8418</span></span>
+<span><span class="co">#&gt;       889.8909       488.8418</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fc</span>, n.history <span class="op">=</span> <span class="fl">672</span><span class="op">)</span></span></code></pre></div>
 <p><img src="case-studies_files/figure-html/taylor-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
@@ -119,12 +126,12 @@ and weekends.</p>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">holdout</span><span class="op">(</span><span class="va">calls_bank</span>, <span class="fl">140</span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/auto_dsarima.html">auto_dsarima</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">train</span>, transform <span class="op">=</span> <span class="st">"sqrt"</span>, max.p <span class="op">=</span> <span class="fl">1</span>, max.q <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">fit</span><span class="op">$</span><span class="va">label</span></span>
-<span><span class="co">#&gt; [1] "ARIMA(1,0,1)(1,1,1)[28](1,0,1)[140]"</span></span>
+<span><span class="co">#&gt; [1] "ARIMA(0,1,1)(1,1,1)[28](1,0,1)[140]"</span></span>
 <span><span class="va">fc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/forecast.html" class="external-link">forecast</a></span><span class="op">(</span><span class="va">fit</span>, h <span class="op">=</span> <span class="fl">140</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>dsarima <span class="op">=</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">test</span> <span class="op">-</span> <span class="va">fc</span><span class="op">$</span><span class="va">mean</span><span class="op">)</span>,</span>
 <span>  seasonal_naive <span class="op">=</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">test</span> <span class="op">-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">train</span><span class="op">)</span>, <span class="fl">140</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        dsarima seasonal_naive </span></span>
-<span><span class="co">#&gt;      117.14030       82.56353</span></span>
+<span><span class="co">#&gt;      197.37937       82.56353</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fc</span>, n.history <span class="op">=</span> <span class="fl">280</span><span class="op">)</span></span></code></pre></div>
 <p><img src="case-studies_files/figure-html/calls-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
@@ -136,20 +143,21 @@ and weekends.</p>
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">holdout</span><span class="op">(</span><span class="va">ped_bourke</span>, <span class="fl">168</span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/auto_dsarima.html">auto_dsarima</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">train</span>, transform <span class="op">=</span> <span class="st">"sqrt"</span>, max.p <span class="op">=</span> <span class="fl">1</span>, max.q <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">fit</span><span class="op">$</span><span class="va">label</span></span>
-<span><span class="co">#&gt; [1] "ARIMA(1,0,1)(0,1,1)[24](0,1,1)[168]"</span></span>
+<span><span class="co">#&gt; [1] "ARIMA(1,0,1)(1,0,1)[24](0,1,1)[168]"</span></span>
 <span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 5</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 5</span></span></span>
 <span><span class="co">#&gt;   term     estimate std.error statistic   p.value</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> ar1         0.827    0.019<span style="text-decoration: underline;">5</span>     42.4  1.34<span style="color: #949494;">e</span><span style="color: #BB0000;">-266</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> ma1        -<span style="color: #BB0000;">0.282</span>    0.033<span style="text-decoration: underline;">2</span>     -<span style="color: #BB0000;">8.47</span> 5.13<span style="color: #949494;">e</span><span style="color: #BB0000;">- 17</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> sma24_1    -<span style="color: #BB0000;">0.749</span>    0.016<span style="text-decoration: underline;">8</span>    -<span style="color: #BB0000;">44.6</span>  3.75<span style="color: #949494;">e</span><span style="color: #BB0000;">-286</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> sma168_1   -<span style="color: #BB0000;">0.672</span>    0.020<span style="text-decoration: underline;">1</span>    -<span style="color: #BB0000;">33.5</span>  2.64<span style="color: #949494;">e</span><span style="color: #BB0000;">-188</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> ar1         0.827    0.019<span style="text-decoration: underline;">0</span>     43.6  4.13<span style="color: #949494;">e</span><span style="color: #BB0000;">-278</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> ma1        -<span style="color: #BB0000;">0.250</span>    0.032<span style="text-decoration: underline;">6</span>     -<span style="color: #BB0000;">7.66</span> 3.03<span style="color: #949494;">e</span><span style="color: #BB0000;">- 14</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> sar24_1     0.750    0.088<span style="text-decoration: underline;">1</span>      8.52 3.49<span style="color: #949494;">e</span><span style="color: #BB0000;">- 17</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> sma24_1    -<span style="color: #BB0000;">0.650</span>    0.101      -<span style="color: #BB0000;">6.46</span> 1.36<span style="color: #949494;">e</span><span style="color: #BB0000;">- 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> sma168_1   -<span style="color: #BB0000;">0.714</span>    0.019<span style="text-decoration: underline;">6</span>    -<span style="color: #BB0000;">36.4</span>  4.12<span style="color: #949494;">e</span><span style="color: #BB0000;">-214</span></span></span>
 <span><span class="va">fc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/forecast.html" class="external-link">forecast</a></span><span class="op">(</span><span class="va">fit</span>, h <span class="op">=</span> <span class="fl">168</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>dsarima <span class="op">=</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">test</span> <span class="op">-</span> <span class="va">fc</span><span class="op">$</span><span class="va">mean</span><span class="op">)</span>,</span>
 <span>  seasonal_naive <span class="op">=</span> <span class="fu">rmse</span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">test</span> <span class="op">-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">train</span><span class="op">)</span>, <span class="fl">168</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        dsarima seasonal_naive </span></span>
-<span><span class="co">#&gt;       125.8757       249.4783</span></span>
+<span><span class="co">#&gt;       121.5425       249.4783</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fc</span>, n.history <span class="op">=</span> <span class="fl">336</span><span class="op">)</span></span></code></pre></div>
 <p><img src="case-studies_files/figure-html/ped-1.png" class="r-plt" alt="" width="100%"></p>
 </div>

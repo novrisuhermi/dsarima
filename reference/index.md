@@ -2,7 +2,7 @@
 
 ## Estimation
 
-Conditional least squares in compiled code, reports and residual checks.
+Conditional least squares in compiled code and its reports.
 
 - [`dsarima()`](https://novrisuhermi.github.io/dsarima/reference/dsarima.md)
   : Fit a double (or multiple) seasonal ARIMA model by conditional least
@@ -12,8 +12,18 @@ Conditional least squares in compiled code, reports and residual checks.
 - [`residuals(`*`<dsarima>`*`)`](https://novrisuhermi.github.io/dsarima/reference/residuals.dsarima.md)
   [`fitted(`*`<dsarima>`*`)`](https://novrisuhermi.github.io/dsarima/reference/residuals.dsarima.md)
   : Residuals and fitted values of a double seasonal ARIMA fit
+
+## Diagnostic checking
+
+t tests of the coefficients, Ljung-Box tests, normality tests and
+overfitting.
+
+- [`ds_check()`](https://novrisuhermi.github.io/dsarima/reference/ds_check.md)
+  : Complete diagnostic check of a fitted model
 - [`lb_table()`](https://novrisuhermi.github.io/dsarima/reference/lb_table.md)
   : Ljung-Box tables at several lags
+- [`normality_test()`](https://novrisuhermi.github.io/dsarima/reference/normality_test.md)
+  : Normality tests of the residuals
 - [`overfit()`](https://novrisuhermi.github.io/dsarima/reference/overfit.md)
   : Overfitting check
 
@@ -31,12 +41,13 @@ seasonal strength.
 - [`seasonal_strength()`](https://novrisuhermi.github.io/dsarima/reference/seasonal_strength.md)
   : Strength of each seasonal cycle
 
-## Model selection
+## Automatic modelling and model selection
 
+- [`auto_dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md)
+  [`auto.dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md)
+  : Automatic double seasonal ARIMA modelling
 - [`ds_grid()`](https://novrisuhermi.github.io/dsarima/reference/ds_grid.md)
   : Grid of double seasonal ARIMA models
-- [`auto_dsarima()`](https://novrisuhermi.github.io/dsarima/reference/auto_dsarima.md)
-  : Automatic double seasonal ARIMA modelling
 
 ## Forecasting and simulation
 

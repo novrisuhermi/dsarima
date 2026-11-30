@@ -1,5 +1,6 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://novrisuhermi.github.io/dsarima/404.html</loc></url>
+<url><loc>https://novrisuhermi.github.io/dsarima/articles/auto-dsarima.html</loc></url>
 <url><loc>https://novrisuhermi.github.io/dsarima/articles/case-studies.html</loc></url>
 <url><loc>https://novrisuhermi.github.io/dsarima/articles/dsarima.html</loc></url>
 <url><loc>https://novrisuhermi.github.io/dsarima/articles/index.html</loc></url>
@@ -12,6 +13,7 @@
 <url><loc>https://novrisuhermi.github.io/dsarima/reference/calls_bank.html</loc></url>
 <url><loc>https://novrisuhermi.github.io/dsarima/reference/ds_acf.html</loc></url>
 <url><loc>https://novrisuhermi.github.io/dsarima/reference/ds_acf_theory.html</loc></url>
+<url><loc>https://novrisuhermi.github.io/dsarima/reference/ds_check.html</loc></url>
 <url><loc>https://novrisuhermi.github.io/dsarima/reference/ds_grid.html</loc></url>
 <url><loc>https://novrisuhermi.github.io/dsarima/reference/ds_identify.html</loc></url>
 <url><loc>https://novrisuhermi.github.io/dsarima/reference/dsarima-autoplot.html</loc></url>
@@ -26,6 +28,7 @@
 <url><loc>https://novrisuhermi.github.io/dsarima/reference/index.html</loc></url>
 <url><loc>https://novrisuhermi.github.io/dsarima/reference/lb_table.html</loc></url>
 <url><loc>https://novrisuhermi.github.io/dsarima/reference/m4_h410.html</loc></url>
+<url><loc>https://novrisuhermi.github.io/dsarima/reference/normality_test.html</loc></url>
 <url><loc>https://novrisuhermi.github.io/dsarima/reference/overfit.html</loc></url>
 <url><loc>https://novrisuhermi.github.io/dsarima/reference/pedestrians.html</loc></url>
 <url><loc>https://novrisuhermi.github.io/dsarima/reference/predict.dsarima.html</loc></url>

@@ -33,12 +33,12 @@ Half-hourly demand, periods 48 and 336 (Taylor, 2003).
 s <- holdout(elec_taylor, 336)
 fit <- auto_dsarima(s$train, max.p = 1, max.q = 1)
 fit$label
-#> [1] "ARIMA(1,0,1)(0,1,1)[48](0,1,1)[336]"
+#> [1] "ARIMA(0,1,0)(0,1,1)[48](0,1,1)[336]"
 fc <- forecast(fit, h = 336)
 c(dsarima = rmse(s$test - fc$mean),
   seasonal_naive = rmse(s$test - utils::tail(as.numeric(s$train), 336)))
 #>        dsarima seasonal_naive 
-#>       483.6746       488.8418
+#>       889.8909       488.8418
 autoplot(fc, n.history = 672)
 ```
 
@@ -59,12 +59,12 @@ seasonal_strength(calls_bank, transform = "sqrt")
 s <- holdout(calls_bank, 140)
 fit <- auto_dsarima(s$train, transform = "sqrt", max.p = 1, max.q = 1)
 fit$label
-#> [1] "ARIMA(1,0,1)(1,1,1)[28](1,0,1)[140]"
+#> [1] "ARIMA(0,1,1)(1,1,1)[28](1,0,1)[140]"
 fc <- forecast(fit, h = 140)
 c(dsarima = rmse(s$test - fc$mean),
   seasonal_naive = rmse(s$test - utils::tail(as.numeric(s$train), 140)))
 #>        dsarima seasonal_naive 
-#>      117.14030       82.56353
+#>      197.37937       82.56353
 autoplot(fc, n.history = 280)
 ```
 
@@ -79,20 +79,21 @@ Hourly counts, periods 24 and 168.
 s <- holdout(ped_bourke, 168)
 fit <- auto_dsarima(s$train, transform = "sqrt", max.p = 1, max.q = 1)
 fit$label
-#> [1] "ARIMA(1,0,1)(0,1,1)[24](0,1,1)[168]"
+#> [1] "ARIMA(1,0,1)(1,0,1)[24](0,1,1)[168]"
 tidy(fit)
-#> # A tibble: 4 × 5
+#> # A tibble: 5 × 5
 #>   term     estimate std.error statistic   p.value
 #>   <chr>       <dbl>     <dbl>     <dbl>     <dbl>
-#> 1 ar1         0.827    0.0195     42.4  1.34e-266
-#> 2 ma1        -0.282    0.0332     -8.47 5.13e- 17
-#> 3 sma24_1    -0.749    0.0168    -44.6  3.75e-286
-#> 4 sma168_1   -0.672    0.0201    -33.5  2.64e-188
+#> 1 ar1         0.827    0.0190     43.6  4.13e-278
+#> 2 ma1        -0.250    0.0326     -7.66 3.03e- 14
+#> 3 sar24_1     0.750    0.0881      8.52 3.49e- 17
+#> 4 sma24_1    -0.650    0.101      -6.46 1.36e- 10
+#> 5 sma168_1   -0.714    0.0196    -36.4  4.12e-214
 fc <- forecast(fit, h = 168)
 c(dsarima = rmse(s$test - fc$mean),
   seasonal_naive = rmse(s$test - utils::tail(as.numeric(s$train), 168)))
 #>        dsarima seasonal_naive 
-#>       125.8757       249.4783
+#>       121.5425       249.4783
 autoplot(fc, n.history = 336)
 ```
 

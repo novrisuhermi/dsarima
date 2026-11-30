@@ -1,16 +1,18 @@
 # Fit a double (or multiple) seasonal ARIMA model by conditional least squares
 
 Fits the multiplicative seasonal ARIMA model
-\$\$\phi(B)\prod\_{k}\Phi_k(B^{s_k})\\(1-B)^d\prod\_{k}(1-B^{s_k})^{D_k}(y_t-x_t'\beta)
-= \theta(B)\prod\_{k}\Theta_k(B^{s_k})\\a_t\$\$ with any number of
-seasonal periods \\s_1, s_2, \dots\\, for example \\s_1 = 24\\ and \\s_2
-= 168\\ for hourly data with a daily and a weekly cycle (Taylor, 2003).
-The parameters are estimated by conditional least squares (CLS): the
-residuals are computed recursively from the differenced series with
-pre-sample values set to zero, and their sum of squares is minimised by
-the Levenberg-Marquardt algorithm using the exact Jacobian of the
-recursion, which is evaluated in compiled code. Only the non-zero lags
-of the expanded polynomials enter the recursion, so long seasonal
+\$\$\phi(B)\\\Phi(B^{s_1})\\\Omega(B^{s_2})\\\nabla^{d}\nabla\_{s_1}^{D_1}\nabla\_{s_2}^{D_2}(y_t -
+x_t'\beta) = \theta(B)\\\Theta(B^{s_1})\\\Psi(B^{s_2})\\a_t\$\$ with
+\\\nabla = 1 - B\\ and \\\nabla_s = 1 - B^s\\, for example with \\s_1 =
+24\\ and \\s_2 = 168\\ for hourly data with a daily and a weekly cycle
+(Taylor, 2003). Any number of seasonal periods is allowed; each adds an
+autoregressive factor, a moving average factor and a seasonal
+difference. The parameters are estimated by conditional least squares
+(CLS): the residuals are computed recursively from the differenced
+series with pre-sample values set to zero, and their sum of squares is
+minimised by the Levenberg-Marquardt algorithm using the exact Jacobian
+of the recursion, which is evaluated in compiled code. Only the non-zero
+lags of the expanded polynomials enter the recursion, so long seasonal
 periods do not slow it down.
 
 ## Usage
@@ -218,6 +220,13 @@ summary(fit, style = "classic")
 #>     36     185.09    33    <.0001    -0.054  -0.025   0.044   0.010   0.009   0.015
 #>     42     197.49    39    <.0001     0.035   0.058  -0.018   0.031  -0.010   0.026
 #>     48     227.32    45    <.0001    -0.024  -0.059   0.010  -0.044  -0.064  -0.075
+#> 
+#>                          Normality Tests of Residuals
+#> 
+#> Test                      Statistic  Pr > Stat   
+#> Jarque-Bera                274.3100     <.0001   skewness -0.003, kurtosis 4.900
+#> Shapiro-Wilk                 0.9805     <.0001   
+#> Anderson-Darling             7.2703     <.0001   
 #> 
 #>                        Model for variable log(elec_vic)
 #> 

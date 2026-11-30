@@ -51,7 +51,8 @@ A tibble.
 gives one row per coefficient (R sign convention) with its standard
 error, t statistic and p-value on \\m - k\\ degrees of freedom;
 [`glance()`](https://generics.r-lib.org/reference/glance.html) gives one
-row with the fit statistics;
+row with the fit statistics, including the p-values of the Ljung-Box
+test at the longest seasonal lag and of the Jarque-Bera normality test;
 [`augment()`](https://generics.r-lib.org/reference/augment.html) gives
 one row per observation with the time stamp, the observation, the
 one-step fitted value (on the original scale) and the residual (on the
@@ -73,11 +74,12 @@ tidy(fit, conf.int = TRUE)
 #> 2 sma24_1    -0.685    0.0175     -39.1 2.91e-243   -0.719    -0.650
 #> 3 sma168_1   -0.736    0.0173     -42.5 5.53e-275   -0.770    -0.702
 glance(fit)
-#> # A tibble: 1 × 13
+#> # A tibble: 1 × 16
 #>   model    transform  sigma2 logLik     AIC    AICc     BIC     SBC  nobs n.cond
 #>   <chr>    <chr>       <dbl>  <dbl>   <dbl>   <dbl>   <dbl>   <dbl> <int>  <int>
 #> 1 ARIMA(0… log       1.12e-4  5707. -11406. -11406. -11384. -11392.  1823    193
-#> # ℹ 3 more variables: iterations <int>, converged <lgl>, time <dbl>
+#> # ℹ 6 more variables: lb.lag <dbl>, lb.p.value <dbl>, jb.p.value <dbl>,
+#> #   iterations <int>, converged <lgl>, time <dbl>
 augment(fit)
 #> # A tibble: 2,016 × 5
 #>    time                .observed .fitted .resid .std.resid

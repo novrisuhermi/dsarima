@@ -10,6 +10,11 @@
 - [The double seasonal ARIMA
   model](https://novrisuhermi.github.io/dsarima/articles/theory.md):
 
+### Automatic modelling
+
+- [Automatic modelling with
+  auto.dsarima](https://novrisuhermi.github.io/dsarima/articles/auto-dsarima.md):
+
 ### Applications
 
 - [Case

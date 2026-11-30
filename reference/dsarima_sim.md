@@ -1,9 +1,10 @@
 # Simulate a double (or multiple) seasonal ARIMA process
 
-Generates a series from \\\phi(B)\prod_k\Phi_k(B^{s_k})\\W_t =
-\theta(B)\prod_k\Theta_k(B^{s_k})\\a_t\\, \\W_t =
-(1-B)^d\prod_k(1-B^{s_k})^{D_k} Y_t - \mu\\, with Gaussian shocks,
-discarding a burn-in period so that the start-up values do not matter.
+Generates a series from \$\$\phi(B)\\\Phi(B^{s_1})\\\Omega(B^{s_2})\\W_t
+= \theta(B)\\\Theta(B^{s_1})\\\Psi(B^{s_2})\\a_t\$\$ with \\W_t =
+\nabla^{d}\nabla\_{s_1}^{D_1}\nabla\_{s_2}^{D_2} Y_t - \mu\\ (written
+here for two periods) and Gaussian shocks \\a_t\\, discarding a burn-in
+period so that the start-up values do not matter.
 
 ## Usage
 

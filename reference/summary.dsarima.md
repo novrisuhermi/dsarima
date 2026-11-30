@@ -37,8 +37,10 @@ summary(object, style = c("R", "classic"),
 An object of class `"summary.dsarima"`: a list with the coefficient
 table `coefficients` (estimate, standard error, t value and p-value with
 \\m - k\\ degrees of freedom), the parameter table of the classic report
-`classic_table`, the residual check `lb`, the fit statistics and the
-fitted object.
+`classic_table`, the residual check `lb`, the normality tests
+`normality` (see
+[`normality_test`](https://novrisuhermi.github.io/dsarima/reference/normality_test.md)),
+the fit statistics and the fitted object.
 
 ## Details
 
@@ -56,7 +58,7 @@ fit <- dsarima(log(elec_vic), order = c(0, 1, 1),
 summary(fit)
 #> Model: ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168]
 #> Series: log(elec_vic)
-#> Estimation: conditional least squares (pre-sample values set to zero), 11 Levenberg-Marquardt iterations, 0.009 s
+#> Estimation: conditional least squares (pre-sample values set to zero), 11 Levenberg-Marquardt iterations, 0.008 s
 #> 
 #>          Estimate Std. Error t value Pr(>|t|)    
 #> ma1       0.53362    0.01983   26.91   <2e-16 ***
@@ -79,6 +81,12 @@ summary(fit)
 #>   36    185.09 33  <1e-04
 #>   42    197.49 39  <1e-04
 #>   48    227.32 45  <1e-04
+#> 
+#> Normality tests of the residuals:
+#>              test statistic p.value                            note
+#>       Jarque-Bera  274.3100  <1e-04 skewness -0.003, kurtosis 4.900
+#>      Shapiro-Wilk    0.9805  <1e-04                                
+#>  Anderson-Darling    7.2703  <1e-04                                
 summary(fit, style = "classic")
 #>                      Conditional Least Squares Estimation
 #> 
@@ -114,6 +122,13 @@ summary(fit, style = "classic")
 #>     36     185.09    33    <.0001    -0.054  -0.025   0.044   0.010   0.009   0.015
 #>     42     197.49    39    <.0001     0.035   0.058  -0.018   0.031  -0.010   0.026
 #>     48     227.32    45    <.0001    -0.024  -0.059   0.010  -0.044  -0.064  -0.075
+#> 
+#>                          Normality Tests of Residuals
+#> 
+#> Test                      Statistic  Pr > Stat   
+#> Jarque-Bera                274.3100     <.0001   skewness -0.003, kurtosis 4.900
+#> Shapiro-Wilk                 0.9805     <.0001   
+#> Anderson-Darling             7.2703     <.0001   
 #> 
 #>                        Model for variable log(elec_vic)
 #> 
