@@ -40,9 +40,11 @@ print.dsarima <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
 #' \code{NUMi} for regressors.
 #'
 #' @param object a \code{"dsarima"} fit.
-#' @param style \code{"R"} or \code{"classic"}.
+#' @param style \code{"R"}, \code{"classic"} or \code{"latex"} (LaTeX tables
+#'   for a manuscript, see \code{\link{ds_latex}}).
+#' @param ... further arguments to \code{\link{ds_latex}} for
+#'   \code{style = "latex"}.
 #' @param lags lags of the Ljung-Box residual check.
-#' @param ... unused.
 #' @return An object of class \code{"summary.dsarima"}: a list with the
 #'   coefficient table \code{coefficients} (estimate, standard error, t value
 #'   and p-value with \eqn{m - k} degrees of freedom), the parameter table of
@@ -54,9 +56,15 @@ print.dsarima <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
 #'                seasonal = list(c(0, 1, 1), c(0, 1, 1)), period = c(24, 168))
 #' summary(fit)
 #' summary(fit, style = "classic")
+#' summary(fit, style = "latex")
 #' @export
-summary.dsarima <- function(object, style = c("R", "classic"), lags = seq(6, 48, by = 6), ...) {
+summary.dsarima <- function(object, style = c("R", "classic", "latex"), lags = seq(6, 48, by = 6), ...) {
   style <- match.arg(style)
+  if (style == "latex") {
+    return(structure(list(fit = object, style = style,
+                          latex = ds_latex(object, lags = if (missing(lags)) NULL else lags, ...)),
+                     class = "summary.dsarima"))
+  }
   K <- length(object$coef)
   m <- object$n.used
   se <- sqrt(pmax(diag(object$var.coef), 0))
@@ -70,6 +78,10 @@ summary.dsarima <- function(object, style = c("R", "classic"), lags = seq(6, 48,
 #' @export
 print.summary.dsarima <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
   fit <- x$fit
+  if (x$style == "latex") {
+    print(x$latex)
+    return(invisible(x))
+  }
   if (x$style == "classic") {
     print_classic(fit, x$classic_table, x$lb, x$normality)
     return(invisible(x))

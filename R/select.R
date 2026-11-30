@@ -145,10 +145,14 @@ ds_select_d <- function(z, D, period) {
 #'   models of the last search as component \code{selection} and the chosen
 #'   differences as component \code{differences}.
 #' @examples
-#' \donttest{
-#' fit <- auto.dsarima(elec_vic, transform = "log")
+#' # a quick search over 64 models
+#' fit <- auto.dsarima(m4_h410, transform = "log", max.p = 1, max.q = 1)
 #' fit
+#' fit$differences
 #' head(fit$selection[, c("model", "k", "SBC", "n.insig", "LB.p")])
+#' \donttest{
+#' # hourly electricity demand (the default search covers 144 models)
+#' auto.dsarima(elec_vic, transform = "log", max.p = 1, max.q = 1)
 #' }
 #' @export
 auto_dsarima <- function(y, period = NULL, d = NULL, D = NULL, max.p = 2L, max.q = 2L, max.P = 1L, max.Q = 1L,

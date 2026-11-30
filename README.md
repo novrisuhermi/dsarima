@@ -261,6 +261,27 @@ models, and one search took about 3 seconds per series on a single core.
 Details are in the article
 [Automatic modelling](https://novrisuhermi.github.io/dsarima/articles/auto-dsarima.html).
 
+## Tables for manuscripts
+
+`summary(fit, style = "latex")` (or `ds_latex(fit, file = "table.tex")`)
+writes the estimates and the diagnostic tests as booktabs tables, with the
+usual symbols ($\phi_j$, $\theta_j$, $\Phi^{(s)}_j$, $\Theta^{(s)}_j$),
+aligned decimals and a note on the sign convention:
+
+```latex
+\begin{tabular}{lrrrrr}
+  \toprule
+  Parameter            & Lag & Estimate  & Std.\ error & $t$ value & $p$-value \\
+  \midrule
+  $\phi_{1}$           & 1   & $0.2674$  & $0.0421$    & $6.35$    & $<0.0001$ \\
+  $\theta_{1}$         & 1   & $-0.3187$ & $0.0413$    & $-7.72$   & $<0.0001$ \\
+  $\Phi^{(24)}_{1}$    & 24  & $0.1497$  & $0.0351$    & $4.26$    & $<0.0001$ \\
+  $\Theta^{(24)}_{1}$  & 24  & $0.7468$  & $0.0242$    & $30.81$   & $<0.0001$ \\
+  $\Theta^{(168)}_{1}$ & 168 & $0.7197$  & $0.0179$    & $40.26$   & $<0.0001$ \\
+  \bottomrule
+\end{tabular}
+```
+
 ## Complete diagnostic checking
 
 `ds_check()` gives the t tests of all coefficients, Ljung–Box tests at the
@@ -304,7 +325,7 @@ All ARMA coefficients significant: yes | residuals white noise at all lags: no |
 |---|---|
 | Identification | `ds_identify()` (summary of the working series and white noise check), `ds_acf()` (ACF/PACF with the seasonal lags marked), `ds_acf_theory()` (theoretical ACF/PACF with the satellite lags), `seasonal_strength()` (MSTL strength of each cycle and suggested seasonal differences) |
 | Estimation | `dsarima()`: any number of seasonal periods, subset lags (`ar.lags`, `ma.lags`), regression with seasonal ARIMA errors (`xreg`), log and square-root transformations, conditioning with pre-sample zeros (`"zero"`) or as `arima(method = "CSS")` (`"css"`) |
-| Reports | `print()`, `summary(fit)` in R layout, `summary(fit, style = "classic")` as a classic Box–Jenkins report |
+| Reports | `print()`, `summary(fit)` in R layout, `summary(fit, style = "classic")` as a classic Box–Jenkins report, `summary(fit, style = "latex")` / `ds_latex()` as booktabs tables for manuscripts |
 | Graphics | `autoplot()` (ggplot2) for fits (diagnostics or fitted values), forecasts, correlograms and the seasonal decomposition; `theme_dsarima()` |
 | Tidy output | `tidy()`, `glance()` and `augment()` for fits and `tidy()` for forecasts, all returning tibbles |
 | Diagnostic checking | `ds_check()` (t tests, Ljung–Box tests and normality tests with decisions), `lb_table()`, `normality_test()` (Jarque–Bera, Shapiro–Wilk, Anderson–Darling), `overfit()`, `autoplot()` diagnostics |

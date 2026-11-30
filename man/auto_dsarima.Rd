@@ -68,9 +68,13 @@ package website reports how often the procedure recovers known models in a
 simulation study.
 }
 \examples{
-\donttest{
-fit <- auto.dsarima(elec_vic, transform = "log")
+# a quick search over 64 models
+fit <- auto.dsarima(m4_h410, transform = "log", max.p = 1, max.q = 1)
 fit
+fit$differences
 head(fit$selection[, c("model", "k", "SBC", "n.insig", "LB.p")])
+\donttest{
+# hourly electricity demand (the default search covers 144 models)
+auto.dsarima(elec_vic, transform = "log", max.p = 1, max.q = 1)
 }
 }

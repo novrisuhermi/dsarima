@@ -172,11 +172,11 @@ seasonal_strength <- function(y, period = NULL, transform = c("none", "log", "sq
   z <- transform_fwd(y, transform)
   dc <- mstl_ds(z, period)
   rem <- dc$remainder
-  F <- vapply(seq_along(dc$period), function(k) {
+  Fs <- vapply(seq_along(dc$period), function(k) {
     v <- stats::var(dc$seasonal[, k] + rem)
     if (v <= 0) 0 else max(0, 1 - stats::var(rem) / v)
   }, 0)
-  out <- data.frame(period = dc$period, strength = F, D = as.integer(F > threshold))
+  out <- data.frame(period = dc$period, strength = Fs, D = as.integer(Fs > threshold))
   attr(out, "components") <- dc
   attr(out, "time") <- ds_time(y)
   class(out) <- c("ds_strength", "data.frame")

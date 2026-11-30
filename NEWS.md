@@ -7,6 +7,8 @@
   regression with seasonal ARIMA errors.
 * `summary(fit, style = "classic")`: a classic Box-Jenkins estimation report with
   t tests, Ljung-Box tests and normality tests.
+* `summary(fit, style = "latex")`, `ds_latex()` and `toLatex()`: booktabs
+  tables of the estimates and of the diagnostic tests for manuscripts.
 * `ds_check()`: complete diagnostic check (t tests of the coefficients,
   Ljung-Box tests at short and seasonal lags, Jarque-Bera, Shapiro-Wilk and
   Anderson-Darling normality tests) with decisions; `normality_test()`.

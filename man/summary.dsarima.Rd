@@ -4,17 +4,19 @@
 \alias{summary.dsarima}
 \title{Summarise a fitted double seasonal ARIMA model}
 \usage{
-\method{summary}{dsarima}(object, style = c("R", "classic"),
+\method{summary}{dsarima}(object, style = c("R", "classic", "latex"),
   lags = seq(6, 48, by = 6), ...)
 }
 \arguments{
 \item{object}{a \code{"dsarima"} fit.}
 
-\item{style}{\code{"R"} or \code{"classic"}.}
+\item{style}{\code{"R"}, \code{"classic"} or \code{"latex"} (LaTeX tables
+  for a manuscript, see \code{\link{ds_latex}}).}
 
 \item{lags}{lags of the Ljung-Box residual check.}
 
-\item{...}{unused.}
+\item{...}{further arguments to \code{\link{ds_latex}} for
+  \code{style = "latex"}.}
 }
 \value{
 An object of class \code{"summary.dsarima"}: a list with the
@@ -44,4 +46,5 @@ fit <- dsarima(log(elec_vic), order = c(0, 1, 1),
                seasonal = list(c(0, 1, 1), c(0, 1, 1)), period = c(24, 168))
 summary(fit)
 summary(fit, style = "classic")
+summary(fit, style = "latex")
 }

@@ -108,6 +108,13 @@ convention $1 - \theta_1 B$):
 summary(fit, style = "classic")
 ```
 
+For a manuscript, `summary(fit, style = "latex")` (or `ds_latex()`) gives
+the same results as booktabs tables:
+
+```{r latex}
+summary(fit, style = "latex")
+```
+
 ## Diagnostic checking
 
 `ds_check()` collects the three groups of tests with a decision for each:

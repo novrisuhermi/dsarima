@@ -36,12 +36,20 @@ fmt_g <- function(x, digits = 7L) {
 
 rtrim <- function(x) sub(" +$", "", x)
 
+# Pads strings to width w (left- or right-aligned), counting characters.
+pad_str <- function(x, w, align = "r") {
+  x <- as.character(x)
+  x[is.na(x)] <- ""
+  fill <- strrep(" ", pmax(0L, w - nchar(x)))
+  if (align == "l") paste0(x, fill) else paste0(fill, x)
+}
+
 # Columns of cells under (possibly multi-line, bottom-aligned) headers.
 txt_table <- function(cols, header, align = rep("r", length(cols)), sep = "  ") {
   hl <- max(lengths(header))
   header <- lapply(header, function(h) c(rep("", hl - length(h)), h))
   w <- vapply(seq_along(cols), function(j) max(nchar(c(cols[[j]], header[[j]]))), 0L)
-  cell <- function(v, j) formatC(v, width = if (align[j] == "l") -w[j] else w[j])
+  cell <- function(v, j) pad_str(v, w[j], align[j])
   row <- function(i, src) rtrim(paste(vapply(seq_along(cols), function(j) cell(src[[j]][i], j), ""), collapse = sep))
   c(vapply(seq_len(hl), row, "", src = header), vapply(seq_along(cols[[1]]), row, "", src = cols))
 }
@@ -53,7 +61,7 @@ txt_pairs <- function(labels, values, note = NULL, sep = "    ", values.align = 
   wv <- max(nchar(values))
   wl <- max(nchar(labels))
   if (!is.null(note)) wl <- max(wl, max(nchar(note)) - nchar(sep) - wv)
-  c(rtrim(paste0(formatC(labels, width = -wl), sep, formatC(values, width = if (values.align == "l") -wv else wv))), note)
+  c(rtrim(paste0(pad_str(labels, wl, "l"), sep, pad_str(values, wv, values.align))), note)
 }
 
 center_line <- function(x, W) rtrim(paste0(strrep(" ", max(0L, (W - nchar(x)) %/% 2L)), x))
@@ -155,13 +163,13 @@ classic_lb_lines <- function(lb) {
   acs <- lapply(lb$acf, function(a) formatC(a, digits = 3L, format = "f"))
   wa <- max(nchar(unlist(acs)), 6L)
   na <- max(lengths(acs))
-  right <- vapply(acs, function(a) paste(formatC(c(a, rep("", na - length(a))), width = wa), collapse = " "), "")
+  right <- vapply(acs, function(a) paste(pad_str(c(a, rep("", na - length(a))), wa), collapse = " "), "")
   span <- na * wa + na - 1L
   lab <- "Autocorrelations"
   nd <- max(span - nchar(lab), 2L)
   head2 <- paste0(strrep("-", nd %/% 2L), lab, strrep("-", nd - nd %/% 2L))
   wl <- max(nchar(left))
-  pad <- function(x) formatC(x, width = -wl)
+  pad <- function(x) pad_str(x, wl, "l")
   c(left[1L], paste0(pad(left[2L]), "   ", head2), rtrim(paste0(pad(left[-(1:2)]), "   ", right)))
 }
 
