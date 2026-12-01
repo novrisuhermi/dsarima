@@ -10,7 +10,7 @@ if (!length(f)) {
   for (i in seq_along(st)) {
     end <- if (i < length(st)) st[i + 1L] - 1L else length(x)
     b <- x[st[i]:end]
-    if (grepl("\\.\\.\\. *(NOTE|WARNING|ERROR)", b[1])) {
+    if (grepl("\\.\\.\\..*(NOTE|WARNING|ERROR) *$", b[1])) {
       n <- n + 1L
       cat("::notice::", esc(paste(b[seq_len(min(length(b), 40L))], collapse = "\n")), "\n", sep = "")
     }

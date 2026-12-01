@@ -57,5 +57,14 @@ jobs:
           esc <- function(x) gsub("\n", "%0A", gsub("%", "%25", x, fixed = TRUE), fixed = TRUE)
           sp <- spelling::spell_check_package(".")
           cat("::notice::", esc(paste(c("spelling::spell_check_package():", if (nrow(sp)) capture.output(print(sp)) else "no misspelled words"), collapse = "\n")), "\n", sep = "")
-          u <- urlchecker::url_check(".")
-          cat("::notice::", esc(paste(c("urlchecker::url_check():", if (nrow(u)) capture.output(print(u)) else "all URLs are fine"), collapse = "\n")), "\n", sep = "")
+          u <- tryCatch(urlchecker::url_check(".", progress = FALSE), error = function(e) e)
+          if (inherits(u, "error")) {
+            cat("::notice::", esc(paste("urlchecker failed:", conditionMessage(u))), "\n", sep = "")
+          } else if (!nrow(u)) {
+            cat("::notice::urlchecker: all URLs are fine\n")
+          } else {
+            df <- as.data.frame(u)
+            keep <- intersect(c("URL", "Status", "Message", "New", "From"), names(df))
+            df$From <- vapply(df$From, function(z) paste(z, collapse = ", "), "")
+            cat("::notice::", esc(paste(c("urlchecker: invalid URLs", capture.output(print(df[, keep], row.names = FALSE))), collapse = "\n")), "\n", sep = "")
+          }
