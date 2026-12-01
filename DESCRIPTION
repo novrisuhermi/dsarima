@@ -4,8 +4,8 @@ Title: Double Seasonal ARIMA Models by Conditional Least Squares
 Version: 0.1.0
 Authors@R: c(
     person("Novri", "Suhermi", email = "novri.suhermi@its.ac.id",
-           role = c("aut", "cre", "cph")),
-    person("Suhartono", role = "aut"),
+           role = c("aut", "cre", "cph"), comment = c(ORCID = "0000-0002-8016-5803")),
+    person("Suhartono", role = "aut", comment = c(ORCID = "0000-0002-4194-7220")),
     person("Aditya Rasyiid", "Ariant", role = "aut"),
     person("Andra Eka", "Wijayanti", role = "aut"),
     person("Mohammad Imam", "Mahmudin", role = "aut"),
