@@ -1,7 +1,9 @@
 bibentry(
   bibtype = "Manual",
   title = "{dsarima}: Double Seasonal {ARIMA} Models by Conditional Least Squares",
-  author = person("Novri", "Suhermi"),
+  author = c(person("Novri", "Suhermi"), person("Suhartono"), person("Aditya Rasyiid", "Ariant"),
+             person("Andra Eka", "Wijayanti"), person("Mohammad Imam", "Mahmudin"),
+             person("Hollyviar Resnias Putri", "Zalukhu"), person("Dimas Wahyu", "Saputra")),
   year = "2026",
   note = sprintf("R package version %s", meta$Version),
   url = "https://github.com/novrisuhermi/dsarima"
