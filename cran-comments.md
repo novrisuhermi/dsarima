@@ -1,9 +1,12 @@
 ## Test environments
 
-* local: Ubuntu 24.04, R 4.3.3
-* GitHub Actions: macOS (release), Windows (release), Ubuntu (devel, release,
-  oldrel-1)
-* win-builder (devel) and R-hub: to be run before submission
+* GitHub Actions, R CMD check --as-cran:
+  * Ubuntu 24.04: R-devel (4.7.0), R-release (4.6.2), R-oldrel (4.5.3)
+  * Windows Server: R-release (4.6.2)
+  * macOS arm64: R-release (4.6.2)
+* GitHub Actions, CRAN incoming pre-flight on Ubuntu R-devel (--as-cran with
+  the remote incoming checks, PDF manual, URL check)
+* local Ubuntu 24.04, R 4.3.3
 
 ## R CMD check results
 
@@ -11,5 +14,7 @@
 
 * This is a new release.
 
-Words such as Box-Jenkins, Levenberg-Marquardt, Ljung-Box, ARIMA and MSTL in
-the DESCRIPTION are spelled correctly.
+* Possibly misspelled words in DESCRIPTION: Levenberg, Marquardt (the
+  Levenberg-Marquardt algorithm), Ljung (the Ljung-Box test), Reinsel (an
+  author of the cited book) and SBC (Schwarz Bayesian criterion). They are
+  spelled correctly.
