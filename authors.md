@@ -3,8 +3,9 @@
 ## Authors
 
 - **Novri Suhermi**. Author, maintainer, copyright holder.
+  [](https://orcid.org/0000-0002-8016-5803)
 
-- **Suhartono**. Author.
+- **Suhartono**. Author. [](https://orcid.org/0000-0002-4194-7220)
 
 - **Aditya Rasyiid Ariant**. Author.
 
