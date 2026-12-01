@@ -39,16 +39,16 @@ ds_factors <- function(order, seasonal, period, ar.lags = NULL, ma.lags = NULL) 
   arl <- if (!is.null(ar.lags)) sort(unique(as.integer(ar.lags))) else seq_len(order[1])
   mal <- if (!is.null(ma.lags)) sort(unique(as.integer(ma.lags))) else seq_len(order[3])
   if (any(arl < 1L) || any(mal < 1L)) stop("lags must be positive integers", call. = FALSE)
-  fac <- list()
-  add <- function(type, s, lags, nm) {
-    if (length(lags)) fac[[length(fac) + 1L]] <<- list(type = type, period = as.integer(s), lags = as.integer(lags), names = nm)
+  one <- function(type, s, lags, nm) {
+    if (length(lags)) list(list(type = type, period = as.integer(s), lags = as.integer(lags), names = nm)) else list()
   }
-  add("ar", 1L, arl, paste0("ar", arl))
-  add("ma", 1L, mal, paste0("ma", mal))
+  fac <- c(one("ar", 1L, arl, paste0("ar", arl)), one("ma", 1L, mal, paste0("ma", mal)))
   for (k in seq_along(period)) {
-    s <- period[k]; P <- seasonal[[k]][1]; Q <- seasonal[[k]][3]
-    add("ar", s, s * seq_len(P), paste0("sar", s, "_", seq_len(P)))
-    add("ma", s, s * seq_len(Q), paste0("sma", s, "_", seq_len(Q)))
+    s <- period[k]
+    P <- seasonal[[k]][1]
+    Q <- seasonal[[k]][3]
+    fac <- c(fac, one("ar", s, s * seq_len(P), paste0("sar", s, "_", seq_len(P))),
+             one("ma", s, s * seq_len(Q), paste0("sma", s, "_", seq_len(Q))))
   }
   fac
 }

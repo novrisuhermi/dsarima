@@ -84,30 +84,30 @@ classic_table <- function(fit) {
   fac <- sp$fac
   cf <- fit$coef
   se <- sqrt(pmax(diag(fit$var.coef), 0))
-  K <- length(cf)
-  df <- fit$n.used - K
-  rows <- list()
-  addrow <- function(name, j, sign, lag, var = "") {
-    est <- sign * cf[j]
-    rows[[length(rows) + 1L]] <<- data.frame(Parameter = name, Estimate = est, StdError = se[j], tValue = est / se[j],
-                                             p = 2 * stats::pt(-abs(est / se[j]), df), Lag = lag, Variable = var,
-                                             index = j, stringsAsFactors = FALSE)
-  }
-  if (sp$include.mean) addrow("MU", sp$k + 1L, 1, 0L)
+  df <- fit$n.used - length(cf)
+  # one entry per parameter: name, index, sign, lag, variable
+  ent <- list()
+  if (sp$include.mean) ent <- c(ent, list(list("MU", sp$k + 1L, 1, 0L, "")))
   for (type in c("ma", "ar")) {
-    f_no <- 0L
-    for (i in seq_along(fac)) {
-      if (fac[[i]]$type != type) next
-      f_no <- f_no + 1L
-      for (l in seq_along(fac[[i]]$lags)) {
-        addrow(sprintf("%s%d,%d", toupper(type), f_no, l), sp$idx[[i]][l], if (type == "ma") -1 else 1, fac[[i]]$lags[l])
+    fi <- which(vapply(fac, function(f) f$type, "") == type)
+    for (jj in seq_along(fi)) {
+      f <- fac[[fi[jj]]]
+      for (l in seq_along(f$lags)) {
+        ent <- c(ent, list(list(sprintf("%s%d,%d", toupper(type), jj, l), sp$idx[[fi[jj]]][l],
+                                if (type == "ma") -1 else 1, f$lags[l], "")))
       }
     }
   }
   xr <- setdiff(sp$xnames, "intercept")
-  for (i in seq_along(xr)) addrow(sprintf("NUM%d", i), sp$k + sp$include.mean + i, 1, 0L, xr[i])
-  if (!length(rows)) return(data.frame())
-  do.call(rbind, rows)
+  for (i in seq_along(xr)) ent <- c(ent, list(list(sprintf("NUM%d", i), sp$k + sp$include.mean + i, 1, 0L, xr[i])))
+  if (!length(ent)) return(data.frame())
+  j <- vapply(ent, function(e) as.integer(e[[2]]), 1L)
+  sg <- vapply(ent, function(e) e[[3]], 1)
+  est <- sg * unname(cf[j])
+  data.frame(Parameter = vapply(ent, function(e) e[[1]], ""), Estimate = est, StdError = unname(se[j]),
+             tValue = est / unname(se[j]), p = 2 * stats::pt(-abs(est / unname(se[j])), df),
+             Lag = vapply(ent, function(e) as.integer(e[[4]]), 1L), Variable = vapply(ent, function(e) e[[5]], ""),
+             index = j, stringsAsFactors = FALSE)
 }
 
 classic_param_lines <- function(tab) {

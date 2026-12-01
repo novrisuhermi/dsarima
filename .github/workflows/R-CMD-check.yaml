@@ -48,3 +48,8 @@ jobs:
         with:
           upload-snapshots: true
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
+
+      - name: Report check results as annotations
+        if: always()
+        shell: Rscript {0}
+        run: source(".github/report-check.R")
