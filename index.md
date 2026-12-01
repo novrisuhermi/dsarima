@@ -458,4 +458,4 @@ citation("dsarima")
 
 ## License
 
-GPL-3 © Novri Suhermi
+This package is free and open source software, licensed under GPL-3.
