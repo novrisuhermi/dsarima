@@ -354,7 +354,7 @@ combinations of the orders in a few seconds:
 
 system.time(fit2 <- auto.dsarima(elec_vic, transform = "log"))
 #>    user  system elapsed 
-#>  27.663   0.020   8.252
+#>   8.986   0.007   8.994
 fit2
 #> ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] on the log scale
 #> Series: elec_vic

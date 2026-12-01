@@ -69,7 +69,7 @@ fit <- dsarima(log(elec_vic), order = c(0, 1, 1),
 summary(fit)
 #> Model: ARIMA(0,1,1)(0,1,1)[24](0,1,1)[168]
 #> Series: log(elec_vic)
-#> Estimation: conditional least squares (pre-sample values set to zero), 11 Levenberg-Marquardt iterations, 0.007 s
+#> Estimation: conditional least squares (pre-sample values set to zero), 11 Levenberg-Marquardt iterations, 0.009 s
 #> 
 #>          Estimate Std. Error t value Pr(>|t|)    
 #> ma1       0.53362    0.01983   26.91   <2e-16 ***

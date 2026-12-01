@@ -399,7 +399,7 @@ combinations of the orders in a few seconds:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/auto_dsarima.html">auto.dsarima</a></span><span class="op">(</span><span class="va">elec_vic</span>, transform <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    user  system elapsed </span></span>
-<span><span class="co">#&gt;  27.663   0.020   8.252</span></span>
+<span><span class="co">#&gt;   8.986   0.007   8.994</span></span>
 <span><span class="va">fit2</span></span>
 <span><span class="co">#&gt; ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] on the log scale</span></span>
 <span><span class="co">#&gt; Series: elec_vic</span></span>
