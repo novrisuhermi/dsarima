@@ -111,5 +111,5 @@ ggplot(d, aes(estimate)) +
 y <- log(elec_taylor)
 system.time(for (i in 1:20) dsarima(y, order = c(0, 1, 1), seasonal = list(c(0, 1, 1), c(0, 1, 1))))
 #>    user  system elapsed 
-#>   0.152   0.000   0.152
+#>   0.148   0.000   0.148
 ```

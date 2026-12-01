@@ -4,18 +4,31 @@
 
 - **Novri Suhermi**. Author, maintainer, copyright holder.
 
+- **Suhartono**. Author.
+
+- **Aditya Rasyiid Ariant**. Author.
+
+- **Andra Eka Wijayanti**. Author.
+
+- **Mohammad Imam Mahmudin**. Author.
+
+- **Hollyviar Resnias Putri Zalukhu**. Author.
+
+- **Dimas Wahyu Saputra**. Author.
+
 ## Citation
 
 Source:
 [`inst/CITATION`](https://github.com/novrisuhermi/dsarima/blob/main/inst/CITATION)
 
-Suhermi N (2026). *dsarima: Double Seasonal ARIMA Models by Conditional
+Suhermi N, Suhartono, Ariant A, Wijayanti A, Mahmudin M, Zalukhu H,
+Saputra D (2026). *dsarima: Double Seasonal ARIMA Models by Conditional
 Least Squares*. R package version 0.1.0,
 <https://github.com/novrisuhermi/dsarima>.
 
     @Manual{,
       title = {{dsarima}: Double Seasonal {ARIMA} Models by Conditional Least Squares},
-      author = {Novri Suhermi},
+      author = {Novri Suhermi and {Suhartono} and Aditya Rasyiid Ariant and Andra Eka Wijayanti and Mohammad Imam Mahmudin and Hollyviar Resnias Putri Zalukhu and Dimas Wahyu Saputra},
       year = {2026},
       note = {R package version 0.1.0},
       url = {https://github.com/novrisuhermi/dsarima},
