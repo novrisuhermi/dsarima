@@ -6,6 +6,7 @@
   * macOS arm64: R-release (4.6.2)
 * GitHub Actions, CRAN incoming pre-flight on Ubuntu R-devel (--as-cran with
   the remote incoming checks, PDF manual, URL check)
+* win-builder: R-devel
 * local Ubuntu 24.04, R 4.3.3
 
 ## R CMD check results
