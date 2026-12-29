@@ -1,5 +1,11 @@
 # Changelog
 
+## dsarima (development version)
+
+- DESCRIPTION: references written as authors (year) \<doi:…\> and
+  authors (year, ISBN:…), and the acronyms ARIMA, AIC and SBC spelled
+  out, as requested by CRAN.
+
 ## dsarima 0.1.0
 
 - First release.

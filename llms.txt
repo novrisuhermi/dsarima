@@ -1,5 +1,7 @@
 # dsarima
 
+[![CRAN
+status](https://www.r-pkg.org/badges/version/dsarima)](https://CRAN.R-project.org/package=dsarima)
 [![R-CMD-check](https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/novrisuhermi/dsarima/actions/workflows/pkgdown.yaml/badge.svg)](https://novrisuhermi.github.io/dsarima/)
 [![License:
@@ -34,6 +36,10 @@ order selection and forecasting — runs interactively.
 
 ``` r
 
+# release version from CRAN
+install.packages("dsarima")
+
+# development version from GitHub
 # install.packages("remotes")
 remotes::install_github("novrisuhermi/dsarima", build_vignettes = TRUE)
 ```
