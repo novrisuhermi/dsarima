@@ -43,7 +43,7 @@ jobs:
         shell: bash
         run: |
           R CMD build .
-          R CMD check --as-cran dsarima_*.tar.gz || true
+          timeout 1500 R CMD check --as-cran dsarima_*.tar.gz > check-console.log 2>&1 || echo "R CMD check exit status $?" >> check-console.log
 
       - name: Report check results as annotations
         if: always()
