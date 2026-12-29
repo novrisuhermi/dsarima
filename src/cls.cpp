@@ -14,7 +14,15 @@
 // seasonal periods themselves.
 
 #include <Rcpp.h>
+#include <R_ext/Rdynload.h>
 using namespace Rcpp;
+
+// Called from R_init_dsarima: the routines can then only be reached through
+// their registered symbols, as 'Writing R Extensions' recommends.
+// [[Rcpp::init]]
+void dsarima_force_symbols(DllInfo* dll) {
+  R_forceSymbols(dll, TRUE);
+}
 
 // [[Rcpp::export(rng = false)]]
 List cls_core(const NumericVector& u, const IntegerVector& la, const NumericVector& a,
