@@ -49,8 +49,9 @@ and show how well `auto.dsarima()` finds the right model.
 ## Installation
 
 ```r
+install.packages("dsarima")          # release version from CRAN
 # install.packages("pak")
-pak::pak("novrisuhermi/dsarima")
+pak::pak("novrisuhermi/dsarima")    # development version from GitHub
 ```
 
 ## The data

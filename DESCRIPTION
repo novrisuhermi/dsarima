@@ -1,7 +1,7 @@
 Package: dsarima
 Type: Package
 Title: Double Seasonal ARIMA Models by Conditional Least Squares
-Version: 0.1.0
+Version: 0.1.0.9000
 Authors@R: c(
     person("Novri", "Suhermi", email = "novri.suhermi@its.ac.id",
            role = c("aut", "cre", "cph"), comment = c(ORCID = "0000-0002-8016-5803")),
@@ -12,25 +12,26 @@ Authors@R: c(
     person("Hollyviar Resnias Putri", "Zalukhu", role = "aut"),
     person("Dimas Wahyu", "Saputra", role = "aut"))
 Description: Box-Jenkins modelling of time series with two or more nested seasonal
-    cycles, such as hourly data with a daily and a weekly cycle, with
-    multiplicative seasonal ARIMA models (Taylor, 2003)
-    <doi:10.1057/palgrave.jors.2601589>, following the methodology of Box,
-    Jenkins, Reinsel and Ljung (2015, ISBN:978-1-118-67502-1). Parameters are
-    estimated by conditional least squares: the residual recursion and its
-    exact Jacobian are computed in compiled code over the non-zero lags only
-    and minimised by the Levenberg-Marquardt algorithm, so that models with
-    seasonal periods of several hundred observations are fitted in
-    milliseconds. Results can be printed as a classic Box-Jenkins report with
-    t tests, AIC and SBC, correlations of the estimates, Ljung-Box and
-    normality tests and the fitted model written out as one explicit
-    equation, or as a 'LaTeX' equation and tables for manuscripts. The
-    package also provides identification tools (sample and theoretical
-    autocorrelations at the seasonal and satellite lags, seasonal strength
-    from a multiple seasonal decomposition), automatic modelling with an
-    exhaustive order search, overfitting checks, regression with seasonal
-    ARIMA errors, subset models, forecasting with prediction intervals,
-    simulation, 'ggplot2' graphics, tidy summaries and example data sets with
-    daily and weekly seasonality.
+    cycles, such as hourly data with a daily and a weekly cycle, using
+    multiplicative seasonal autoregressive integrated moving average (ARIMA)
+    models as in Taylor (2003) <doi:10.1057/palgrave.jors.2601589>, following
+    the methodology of Box, Jenkins, Reinsel and Ljung (2015,
+    ISBN:978-1-118-67502-1). Parameters are estimated by conditional least
+    squares: the residual recursion and its exact Jacobian are computed in
+    compiled code over the non-zero lags only and minimised by the
+    Levenberg-Marquardt algorithm, so that models with seasonal periods of
+    several hundred observations are fitted in milliseconds. Results can be
+    printed as a classic Box-Jenkins report with t tests, the Akaike
+    information criterion (AIC) and the Schwarz Bayesian criterion (SBC),
+    correlations of the estimates, Ljung-Box and normality tests and the
+    fitted model written out as one explicit equation, or as a 'LaTeX'
+    equation and tables for manuscripts. The package also provides
+    identification tools (sample and theoretical autocorrelations at the
+    seasonal and satellite lags, seasonal strength from a multiple seasonal
+    decomposition), automatic modelling with an exhaustive order search,
+    overfitting checks, regression with seasonal ARIMA errors, subset models,
+    forecasting with prediction intervals, simulation, 'ggplot2' graphics,
+    tidy summaries and example data sets with daily and weekly seasonality.
 License: GPL-3
 URL: https://novrisuhermi.github.io/dsarima/, https://github.com/novrisuhermi/dsarima
 BugReports: https://github.com/novrisuhermi/dsarima/issues

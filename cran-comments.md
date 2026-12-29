@@ -1,3 +1,11 @@
+## Update
+
+This version addresses the comments on the first submission (0.1.0):
+
+* references in the Description are written as authors (year) <doi:...>
+  and authors (year, ISBN:...);
+* the acronyms ARIMA, AIC and SBC are explained in the Description.
+
 ## Test environments
 
 * GitHub Actions, R CMD check --as-cran:
