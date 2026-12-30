@@ -8,7 +8,7 @@
 
 # dsarima 0.1.0
 
-* First release.
+* First release, published on CRAN on 29 December 2026.
 * `dsarima()`: double and multiple seasonal ARIMA(X) models by conditional
   least squares, with the residual recursion and its exact Jacobian in C++,
   Levenberg-Marquardt optimisation, zero or CSS conditioning, subset lags and

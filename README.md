@@ -1,6 +1,7 @@
 # dsarima <img src="man/figures/logo.png" align="right" height="139" alt="dsarima logo" />
 
 [![CRAN status](https://www.r-pkg.org/badges/version/dsarima)](https://CRAN.R-project.org/package=dsarima)
+[![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/dsarima)](https://CRAN.R-project.org/package=dsarima)
 [![R-CMD-check](https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/novrisuhermi/dsarima/actions/workflows/pkgdown.yaml/badge.svg)](https://novrisuhermi.github.io/dsarima/)
 [![License: GPL-3](https://img.shields.io/badge/license-GPL--3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
@@ -30,6 +31,9 @@ milliseconds, so a complete Box–Jenkins workflow — identification, estimatio
 diagnostic checking, order selection and forecasting — runs interactively.
 
 ## Installation
+
+dsarima is on [CRAN](https://CRAN.R-project.org/package=dsarima) since
+29 December 2026.
 
 ```r
 # release version from CRAN
@@ -445,6 +449,11 @@ in `data-raw/`.
 ```r
 citation("dsarima")
 ```
+
+> Suhermi N, Suhartono, Ariant AR, Wijayanti AE, Mahmudin MI, Zalukhu HRP,
+> Saputra DW (2026). *dsarima: Double Seasonal ARIMA Models by Conditional
+> Least Squares*. R package version 0.1.0.
+> [doi:10.32614/CRAN.package.dsarima](https://doi.org/10.32614/CRAN.package.dsarima)
 
 ## License
 

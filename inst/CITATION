@@ -6,5 +6,6 @@ bibentry(
              person("Hollyviar Resnias Putri", "Zalukhu"), person("Dimas Wahyu", "Saputra")),
   year = "2026",
   note = sprintf("R package version %s", meta$Version),
-  url = "https://github.com/novrisuhermi/dsarima"
+  doi = "10.32614/CRAN.package.dsarima",
+  url = "https://CRAN.R-project.org/package=dsarima"
 )
