@@ -34,8 +34,9 @@ finds the right model.
 
 ``` r
 
+install.packages("dsarima")          # release version from CRAN
 # install.packages("pak")
-pak::pak("novrisuhermi/dsarima")
+pak::pak("novrisuhermi/dsarima")    # development version from GitHub
 ```
 
 ## The data
@@ -354,7 +355,7 @@ combinations of the orders in a few seconds:
 
 system.time(fit2 <- auto.dsarima(elec_vic, transform = "log"))
 #>    user  system elapsed 
-#>  33.073   0.015  10.785
+#>  21.498   0.007   6.079
 fit2
 #> ARIMA(1,1,1)(1,1,1)[24](0,1,1)[168] on the log scale
 #> Series: elec_vic

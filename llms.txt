@@ -1,5 +1,9 @@
 # dsarima
 
+[![CRAN
+status](https://www.r-pkg.org/badges/version/dsarima)](https://CRAN.R-project.org/package=dsarima)
+[![CRAN
+downloads](https://cranlogs.r-pkg.org/badges/grand-total/dsarima)](https://CRAN.R-project.org/package=dsarima)
 [![R-CMD-check](https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/novrisuhermi/dsarima/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/novrisuhermi/dsarima/actions/workflows/pkgdown.yaml/badge.svg)](https://novrisuhermi.github.io/dsarima/)
 [![License:
@@ -32,8 +36,15 @@ order selection and forecasting — runs interactively.
 
 ## Installation
 
+dsarima is on [CRAN](https://CRAN.R-project.org/package=dsarima) since
+29 December 2026.
+
 ``` r
 
+# release version from CRAN
+install.packages("dsarima")
+
+# development version from GitHub
 # install.packages("remotes")
 remotes::install_github("novrisuhermi/dsarima", build_vignettes = TRUE)
 ```
@@ -455,6 +466,11 @@ create the data are in `data-raw/`.
 
 citation("dsarima")
 ```
+
+> Suhermi N, Suhartono, Ariant AR, Wijayanti AE, Mahmudin MI, Zalukhu
+> HRP, Saputra DW (2026). *dsarima: Double Seasonal ARIMA Models by
+> Conditional Least Squares*. R package version 0.1.0.
+> [doi:10.32614/CRAN.package.dsarima](https://doi.org/10.32614/CRAN.package.dsarima)
 
 ## License
 
