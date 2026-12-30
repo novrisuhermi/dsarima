@@ -1,14 +1,8 @@
 # Changelog
 
-## dsarima (development version)
-
-- DESCRIPTION: references written as authors (year) \<doi:…\> and
-  authors (year, ISBN:…), and the acronyms ARIMA, AIC and SBC spelled
-  out, as requested by CRAN.
-- The compiled routines are registered with `R_forceSymbols()`, as the
-  native routine registration check of R-devel asks.
-
 ## dsarima 0.1.0
+
+CRAN release: 2026-12-29
 
 - First release.
 - [`dsarima()`](https://novrisuhermi.github.io/dsarima/reference/dsarima.md):
